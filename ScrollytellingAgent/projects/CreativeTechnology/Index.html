@@ -1,0 +1,1796 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>What Does a Creative Technologist Actually Do? — Cheil Germany</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Bebas+Neue&family=DM+Sans:wght@300;400;500&display=swap');
+
+  :root {
+    --bg: #0f0a1a;
+    --bg2: #1a1028;
+    --bg3: #251838;
+    --cyan: #a855f7;
+    --magenta: #f43f5e;
+    --green: #34d399;
+    --yellow: #fbbf24;
+    --text: #f1f5f9;
+    --muted: #7c6f99;
+    --card: rgba(15,10,26,0.75);
+    --border: rgba(168,85,247,0.15);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* ══════════════════════════════════════
+     SCENE BACKGROUND SYSTEM
+  ══════════════════════════════════════ */
+  .scene-wrap {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .scene-bg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    will-change: transform;
+    transition: transform 0.05s linear;
+  }
+
+  .scene-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+  }
+
+  .scene-fade-bottom {
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 220px;
+    background: linear-gradient(to bottom, transparent, var(--bg));
+    z-index: 2;
+    pointer-events: none;
+  }
+  .scene-fade-top {
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 120px;
+    background: linear-gradient(to top, transparent, var(--bg));
+    z-index: 2;
+    pointer-events: none;
+  }
+
+  .scene-content {
+    position: relative;
+    z-index: 3;
+  }
+
+  /* Video crossfade */
+  .xfade-video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: opacity 0.5s ease-in-out;
+    will-change: opacity;
+  }
+
+  /* ── HERO BG ── */
+  #hero .scene-bg { background-image: url('bg_01_hero.jpg'); background-color: #0f0a1a; }
+  #hero .scene-overlay {
+    background: radial-gradient(ellipse 80% 80% at 50% 60%,
+      rgba(15,10,26,0.4) 0%,
+      rgba(15,10,26,0.72) 55%,
+      rgba(10,6,18,0.94) 100%);
+  }
+
+  /* ── CHAPTER 1 BG ── */
+  #chapter1 .scene-bg { background-image: url('bg_02_creative_session.jpg'); background-color: #120d1e; }
+  #chapter1 .scene-overlay {
+    background: linear-gradient(105deg,
+      rgba(15,10,26,0.88) 0%,
+      rgba(15,10,26,0.72) 45%,
+      rgba(15,10,26,0.35) 100%);
+  }
+
+  /* ── CHAPTER 2 BG ── */
+  #chapter2 .scene-bg { background-image: url('bg_03_system_down.jpg'); background-color: #1a0d14; }
+  #chapter2 .scene-overlay {
+    background: radial-gradient(ellipse 100% 70% at 50% 50%,
+      rgba(40,10,24,0.4) 0%,
+      rgba(15,8,18,0.82) 100%);
+  }
+
+  /* ── QUIZ BG ── */
+  #quiz .scene-bg { background-image: url('bg_04_quiz.jpg'); background-color: #0f0a1a; }
+  #quiz .scene-overlay {
+    background: radial-gradient(ellipse 60% 60% at 50% 50%,
+      rgba(20,10,40,0.5) 0%,
+      rgba(12,8,22,0.88) 100%);
+  }
+
+  /* ── OUTRO BG ── */
+  #outro .scene-bg { background-image: url('bg_05_outro.jpg'); background-color: #0f0a1a; }
+  #outro .scene-overlay {
+    background: linear-gradient(to top,
+      rgba(15,10,26,0.96) 0%,
+      rgba(15,10,26,0.65) 50%,
+      rgba(15,10,26,0.4) 100%);
+  }
+
+  /* ══════════════════════════════════════
+     CUSTOM CURSOR
+  ══════════════════════════════════════ */
+  .cursor {
+    width: 10px; height: 10px;
+    background: var(--cyan);
+    border-radius: 50%;
+    position: fixed;
+    pointer-events: none;
+    z-index: 9999;
+    transform: translate(-50%, -50%);
+    mix-blend-mode: screen;
+  }
+  .cursor-ring {
+    width: 34px; height: 34px;
+    border: 1px solid rgba(168,85,247,0.45);
+    border-radius: 50%;
+    position: fixed;
+    pointer-events: none;
+    z-index: 9998;
+    transform: translate(-50%, -50%);
+  }
+
+  /* ══════════════════════════════════════
+     PROGRESS + NAV
+  ══════════════════════════════════════ */
+  .progress-bar {
+    position: fixed;
+    top: 0; left: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--cyan), var(--magenta));
+    z-index: 1000;
+    width: 0%;
+    box-shadow: 0 0 10px var(--cyan);
+    transition: width 0.1s linear;
+  }
+
+  .nav-dots {
+    position: fixed;
+    right: 26px;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 500;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .nav-dot {
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.2);
+    cursor: pointer;
+    transition: all 0.3s;
+    position: relative;
+  }
+  .nav-dot.active {
+    background: var(--cyan);
+    box-shadow: 0 0 8px var(--cyan);
+    transform: scale(1.5);
+  }
+  .nav-dot::after {
+    content: attr(data-label);
+    position: absolute;
+    right: 18px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-family: 'Space Mono', monospace;
+    font-size: 9px;
+    color: var(--muted);
+    white-space: nowrap;
+    opacity: 0;
+    transition: opacity 0.2s;
+    letter-spacing: 1px;
+  }
+  .nav-dot:hover::after, .nav-dot.active::after {
+    opacity: 1;
+    color: var(--cyan);
+  }
+
+  /* ══════════════════════════════════════
+     SECTIONS — base layout
+  ══════════════════════════════════════ */
+  section {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 80px 40px;
+  }
+
+  /* ══════════════════════════════════════
+     HERO
+  ══════════════════════════════════════ */
+  #hero {
+    flex-direction: column;
+    text-align: center;
+  }
+
+  .hero-grid {
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(168,85,247,0.025) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(168,85,247,0.025) 1px, transparent 1px);
+    background-size: 44px 44px;
+    animation: gridDrift 25s linear infinite;
+    z-index: 2;
+    pointer-events: none;
+  }
+  @keyframes gridDrift {
+    from { transform: translateY(0); }
+    to   { transform: translateY(44px); }
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(28px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .hero-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 5px;
+    color: var(--cyan);
+    text-transform: uppercase;
+    margin-bottom: 24px;
+    opacity: 0;
+    animation: fadeUp 0.8s 0.4s forwards;
+  }
+  .hero-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(60px, 11vw, 150px);
+    line-height: 0.88;
+    letter-spacing: 3px;
+    opacity: 0;
+    animation: fadeUp 0.9s 0.6s forwards;
+    text-shadow: 0 0 80px rgba(168,85,247,0.15);
+  }
+  .hero-title .hl { color: var(--cyan); }
+  .hero-title .line2 {
+    display: block;
+    color: var(--magenta);
+    text-shadow: 0 0 80px rgba(244,63,94,0.2);
+  }
+  .hero-sub {
+    font-size: 18px;
+    color: rgba(200,210,240,0.75);
+    max-width: 560px;
+    line-height: 1.75;
+    margin: 28px auto 0;
+    font-weight: 300;
+    opacity: 0;
+    animation: fadeUp 0.8s 0.9s forwards;
+  }
+  .hero-scroll {
+    margin-top: 60px;
+    opacity: 0;
+    animation: fadeUp 0.8s 1.3s forwards;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    color: rgba(124,111,153,0.8);
+    font-family: 'Space Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 4px;
+  }
+  .scroll-line {
+    width: 1px; height: 52px;
+    background: linear-gradient(to bottom, var(--cyan), transparent);
+    animation: scrollPulse 2.2s ease-in-out infinite;
+  }
+  @keyframes scrollPulse {
+    0%,100% { opacity: 0.35; transform: scaleY(1); }
+    50% { opacity: 1; transform: scaleY(1.15); }
+  }
+
+  /* Floating particles */
+  .data-particle {
+    position: absolute;
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    color: rgba(168,85,247,0.18);
+    pointer-events: none;
+    animation: floatParticle linear infinite;
+    z-index: 2;
+  }
+  @keyframes floatParticle {
+    from { transform: translateY(100vh); opacity: 0; }
+    8%   { opacity: 1; }
+    92%  { opacity: 0.6; }
+    to   { transform: translateY(-80px); opacity: 0; }
+  }
+
+  /* ══════════════════════════════════════
+     SHARED TEXT STYLES
+  ══════════════════════════════════════ */
+  .chapter-tag {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 4px;
+    color: var(--cyan);
+    text-transform: uppercase;
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .chapter-tag::before {
+    content: '';
+    width: 28px; height: 1px;
+    background: var(--cyan);
+  }
+  .section-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(44px, 6.5vw, 86px);
+    line-height: 0.93;
+    margin-bottom: 24px;
+    text-shadow: 0 2px 40px rgba(0,0,0,0.8);
+  }
+  .section-body {
+    font-size: 16.5px;
+    line-height: 1.82;
+    color: rgba(200,192,230,0.85);
+    max-width: 500px;
+    font-weight: 300;
+  }
+
+  .glass-panel {
+    background: rgba(15,10,26,0.6);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border: 1px solid rgba(168,85,247,0.1);
+    border-radius: 16px;
+    padding: 40px 44px;
+    box-shadow:
+      0 0 0 1px rgba(255,255,255,0.03) inset,
+      0 24px 60px rgba(0,0,0,0.5);
+  }
+
+  /* ══════════════════════════════════════
+     CHAPTER 1 — THE CREATIVE SESSION
+  ══════════════════════════════════════ */
+  #chapter1 { min-height: 100vh; }
+
+  .ch1-layout {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 80px;
+    max-width: 1100px;
+    width: 100%;
+    align-items: center;
+  }
+
+  .ch1-stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 32px;
+  }
+  .stat-card {
+    background: rgba(15,10,26,0.7);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(168,85,247,0.12);
+    border-radius: 10px;
+    padding: 14px 18px;
+    transition: border-color 0.3s;
+  }
+  .stat-card:hover { border-color: rgba(168,85,247,0.4); }
+  .stat-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 34px;
+    color: var(--cyan);
+    line-height: 1;
+  }
+  .stat-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 8px;
+    color: var(--muted);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-top: 4px;
+  }
+
+  /* ── MATCHING INTERACTIVE ── */
+  .match-container {
+    width: 100%;
+    max-width: 480px;
+  }
+  .match-zone {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .match-card {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    background: rgba(15,10,26,0.7);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(168,85,247,0.12);
+    border-radius: 10px;
+    padding: 14px 18px;
+    cursor: pointer;
+    transition: all 0.4s;
+    user-select: none;
+  }
+  .match-card:hover {
+    border-color: rgba(168,85,247,0.4);
+    box-shadow: 0 0 20px rgba(168,85,247,0.15);
+  }
+  .match-card .match-emoji {
+    font-size: 24px;
+    width: 40px;
+    text-align: center;
+    flex-shrink: 0;
+  }
+  .match-card .match-idea {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    color: var(--text);
+    flex: 1;
+  }
+  .match-card .match-tech {
+    font-family: 'Space Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 1px;
+    color: var(--muted);
+    padding: 4px 10px;
+    border-radius: 20px;
+    background: rgba(168,85,247,0.07);
+    border: 1px solid rgba(168,85,247,0.15);
+    opacity: 0;
+    transition: all 0.5s;
+    white-space: nowrap;
+  }
+  .match-card.revealed .match-tech {
+    opacity: 1;
+    color: var(--cyan);
+    border-color: rgba(168,85,247,0.4);
+    background: rgba(168,85,247,0.12);
+  }
+  .match-card.revealed {
+    border-color: var(--green);
+    box-shadow: 0 0 16px rgba(52,211,153,0.15);
+  }
+  .match-card.wrong {
+    border-color: var(--magenta);
+    animation: matchShake 0.4s ease-in-out;
+  }
+  @keyframes matchShake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-8px); }
+    75% { transform: translateX(8px); }
+  }
+
+  .match-options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 16px;
+  }
+  .match-opt {
+    font-family: 'Space Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 1px;
+    color: var(--cyan);
+    padding: 6px 14px;
+    border-radius: 20px;
+    background: rgba(168,85,247,0.07);
+    border: 1px solid rgba(168,85,247,0.2);
+    cursor: pointer;
+    transition: all 0.3s;
+    text-transform: uppercase;
+  }
+  .match-opt:hover {
+    background: rgba(168,85,247,0.15);
+    box-shadow: 0 0 12px rgba(168,85,247,0.2);
+  }
+  .match-opt.used {
+    opacity: 0.3;
+    pointer-events: none;
+  }
+  .match-opt.selected {
+    background: var(--cyan);
+    color: #000;
+    border-color: var(--cyan);
+    font-weight: 700;
+  }
+
+  .match-progress {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: 16px;
+  }
+  .match-progress-track {
+    flex: 1; height: 3px;
+    background: rgba(255,255,255,0.05);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+  .match-progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--cyan), var(--green));
+    width: 0%;
+    transition: width 0.8s cubic-bezier(.4,0,.2,1);
+    box-shadow: 0 0 8px var(--cyan);
+  }
+  .match-pct {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    color: var(--muted);
+    letter-spacing: 1px;
+    min-width: 30px;
+  }
+  .match-complete-msg {
+    margin-top: 14px;
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    color: var(--green);
+    line-height: 2;
+    background: rgba(52,211,153,0.08);
+    border: 1px solid rgba(52,211,153,0.2);
+    border-radius: 8px;
+    padding: 14px 20px;
+    display: none;
+  }
+
+  /* ══════════════════════════════════════
+     CHAPTER 2 — FRIDAY 18:47
+  ══════════════════════════════════════ */
+  #chapter2 {
+    flex-direction: column;
+    gap: 50px;
+  }
+  .ch2-header {
+    text-align: center;
+    max-width: 700px;
+  }
+
+  .terminal-wrapper { width: 100%; max-width: 880px; }
+
+  .terminal-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: rgba(15,10,22,0.9);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(168,85,247,0.12);
+    border-bottom: none;
+    border-radius: 10px 10px 0 0;
+    padding: 12px 20px;
+  }
+  .terminal-dots {
+    display: flex;
+    gap: 6px;
+  }
+  .terminal-dots span {
+    width: 10px; height: 10px;
+    border-radius: 50%;
+  }
+  .terminal-dots span:nth-child(1) { background: var(--magenta); }
+  .terminal-dots span:nth-child(2) { background: var(--yellow); }
+  .terminal-dots span:nth-child(3) { background: var(--green); }
+  .toolbar-title {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    color: var(--cyan);
+    letter-spacing: 2px;
+  }
+  .toolbar-badge {
+    background: rgba(244,63,94,0.12);
+    border: 1px solid rgba(244,63,94,0.28);
+    color: var(--magenta);
+    font-family: 'Space Mono', monospace;
+    font-size: 9px;
+    padding: 4px 10px;
+    border-radius: 20px;
+    letter-spacing: 1px;
+  }
+
+  .terminal-body {
+    width: 100%;
+    background: rgba(10,8,18,0.88);
+    backdrop-filter: blur(14px);
+    border: 1px solid rgba(168,85,247,0.1);
+    border-top: none;
+    border-radius: 0 0 10px 10px;
+    padding: 24px;
+    font-family: 'Space Mono', monospace;
+    font-size: 12px;
+    line-height: 2.2;
+    color: var(--muted);
+    min-height: 260px;
+  }
+  .terminal-line {
+    margin-bottom: 4px;
+  }
+  .terminal-line .prompt {
+    color: var(--cyan);
+  }
+  .terminal-line .error {
+    color: var(--magenta);
+  }
+  .terminal-line .success {
+    color: var(--green);
+  }
+  .terminal-line .warn {
+    color: var(--yellow);
+  }
+
+  .debug-steps {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-top: 20px;
+    width: 100%;
+    max-width: 880px;
+  }
+  .debug-step {
+    display: flex;
+    gap: 16px;
+    align-items: stretch;
+  }
+  .debug-step-num {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: rgba(15,10,26,0.8);
+    border: 1px solid rgba(168,85,247,0.2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    flex-shrink: 0;
+    transition: all 0.4s;
+  }
+  .debug-step.active .debug-step-num {
+    border-color: var(--cyan);
+    color: var(--cyan);
+    box-shadow: 0 0 12px rgba(168,85,247,0.25);
+  }
+  .debug-step.solved .debug-step-num {
+    border-color: var(--green);
+    color: var(--green);
+    background: rgba(52,211,153,0.1);
+  }
+
+  .debug-question {
+    flex: 1;
+    background: rgba(15,10,26,0.7);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(168,85,247,0.1);
+    border-radius: 10px;
+    padding: 16px 20px;
+    transition: all 0.4s;
+  }
+  .debug-step.active .debug-question {
+    border-color: rgba(168,85,247,0.3);
+  }
+  .debug-step.solved .debug-question {
+    border-color: rgba(52,211,153,0.2);
+  }
+  .debug-q-text {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    color: var(--text);
+    margin-bottom: 12px;
+  }
+  .debug-options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .debug-opt {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 1px;
+    padding: 8px 16px;
+    border-radius: 6px;
+    background: rgba(168,85,247,0.05);
+    border: 1px solid rgba(168,85,247,0.15);
+    color: var(--text);
+    cursor: pointer;
+    transition: all 0.3s;
+  }
+  .debug-opt:hover {
+    border-color: rgba(168,85,247,0.4);
+    background: rgba(168,85,247,0.1);
+  }
+  .debug-opt.correct {
+    border-color: var(--green);
+    background: rgba(52,211,153,0.12);
+    color: var(--green);
+  }
+  .debug-opt.wrong {
+    border-color: var(--magenta);
+    background: rgba(244,63,94,0.1);
+    color: var(--magenta);
+    animation: matchShake 0.4s ease-in-out;
+  }
+  .debug-opt.disabled {
+    opacity: 0.35;
+    pointer-events: none;
+  }
+  .debug-feedback {
+    margin-top: 10px;
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    line-height: 1.8;
+    display: none;
+  }
+  .debug-step.solved .debug-feedback { display: block; }
+  .debug-step:not(.active):not(.solved) {
+    opacity: 0.35;
+    pointer-events: none;
+  }
+
+  .debug-complete {
+    margin-top: 16px;
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    color: var(--green);
+    background: rgba(52,211,153,0.08);
+    border: 1px solid rgba(52,211,153,0.2);
+    border-radius: 8px;
+    padding: 14px 20px;
+    line-height: 2;
+    display: none;
+    width: 100%;
+    max-width: 880px;
+  }
+
+  /* ══════════════════════════════════════
+     QUIZ
+  ══════════════════════════════════════ */
+  #quiz { flex-direction: column; }
+
+  .quiz-container {
+    max-width: 740px;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+  .quiz-number {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 110px;
+    line-height: 1;
+    color: rgba(168,85,247,0.08);
+    letter-spacing: 6px;
+  }
+  .quiz-badge {
+    font-family: 'Space Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    background: rgba(251,191,36,0.07);
+    border: 1px solid rgba(251,191,36,0.2);
+    color: var(--yellow);
+    padding: 6px 14px;
+    border-radius: 20px;
+    margin-bottom: 30px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .quiz-question {
+    font-size: 19px;
+    line-height: 1.7;
+    max-width: 620px;
+    margin-bottom: 36px;
+    color: rgba(200,210,240,0.92);
+    font-weight: 300;
+  }
+  .quiz-scenario {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    background: rgba(15,10,26,0.6);
+    border: 1px solid rgba(168,85,247,0.1);
+    border-radius: 8px;
+    padding: 16px 20px;
+    margin-bottom: 28px;
+    line-height: 1.9;
+    text-align: left;
+    max-width: 620px;
+    width: 100%;
+  }
+  .quiz-options {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    width: 100%;
+  }
+  .quiz-option {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    padding: 18px 24px;
+    background: rgba(15,10,26,0.6);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(168,85,247,0.1);
+    border-radius: 10px;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    color: var(--text);
+    text-align: left;
+    transition: all 0.3s;
+    width: 100%;
+  }
+  .quiz-option:hover:not(.answered) {
+    border-color: rgba(168,85,247,0.4);
+    background: rgba(168,85,247,0.07);
+  }
+  .option-letter {
+    width: 34px; height: 34px;
+    border-radius: 8px;
+    background: rgba(168,85,247,0.06);
+    border: 1px solid rgba(168,85,247,0.15);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Space Mono', monospace;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--cyan);
+    flex-shrink: 0;
+  }
+  .quiz-option.correct {
+    border-color: var(--green);
+    background: rgba(52,211,153,0.08);
+  }
+  .quiz-option.correct .option-letter {
+    background: var(--green);
+    color: #000;
+    border-color: var(--green);
+  }
+  .quiz-option.wrong {
+    border-color: var(--magenta);
+    background: rgba(244,63,94,0.06);
+  }
+  .quiz-option.wrong .option-letter {
+    background: var(--magenta);
+    color: #fff;
+    border-color: var(--magenta);
+  }
+  .quiz-option.answered { pointer-events: none; opacity: 0.6; }
+  .quiz-option.correct.answered, .quiz-option.wrong.answered { opacity: 1; }
+
+  .quiz-feedback {
+    margin-top: 24px;
+    padding: 20px 24px;
+    border-radius: 12px;
+    display: none;
+    align-items: flex-start;
+    gap: 14px;
+    text-align: left;
+    width: 100%;
+  }
+  .quiz-feedback.show { display: flex; }
+  .correct-fb {
+    background: rgba(52,211,153,0.06);
+    border: 1px solid rgba(52,211,153,0.2);
+  }
+  .wrong-fb {
+    background: rgba(244,63,94,0.06);
+    border: 1px solid rgba(244,63,94,0.2);
+  }
+  .fb-icon { font-size: 24px; flex-shrink: 0; }
+  .fb-text {
+    font-size: 14px;
+    line-height: 1.7;
+    color: rgba(200,210,240,0.85);
+  }
+  .fb-text strong { color: var(--text); }
+
+  .quiz-next {
+    margin-top: 20px;
+    padding: 14px 32px;
+    background: linear-gradient(135deg, var(--cyan), #7c3aed);
+    border: none;
+    color: #fff;
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    cursor: pointer;
+    border-radius: 7px;
+    font-weight: 700;
+    transition: all 0.3s;
+    display: none;
+  }
+  .quiz-next.show { display: block; }
+  .quiz-next:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 32px rgba(168,85,247,0.3);
+  }
+
+  /* ══════════════════════════════════════
+     OUTRO
+  ══════════════════════════════════════ */
+  #outro {
+    flex-direction: column;
+    text-align: center;
+  }
+  .coming-chips {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 40px;
+    max-width: 700px;
+  }
+  .coming-chip {
+    background: rgba(15,10,26,0.7);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(168,85,247,0.1);
+    border-radius: 6px;
+    padding: 8px 16px;
+    font-family: 'Space Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 2px;
+    color: var(--muted);
+    text-transform: uppercase;
+  }
+  .coming-chip.active {
+    border-color: rgba(168,85,247,0.35);
+    color: var(--cyan);
+    background: rgba(168,85,247,0.05);
+  }
+
+  /* ══════════════════════════════════════
+     REVEAL ANIMATION
+  ══════════════════════════════════════ */
+  .reveal {
+    opacity: 0;
+    transform: translateY(36px);
+    transition: opacity 0.85s cubic-bezier(.4,0,.2,1),
+                transform 0.85s cubic-bezier(.4,0,.2,1);
+  }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+  .reveal-delay-1 { transition-delay: 0.1s; }
+  .reveal-delay-2 { transition-delay: 0.22s; }
+  .reveal-delay-3 { transition-delay: 0.36s; }
+  .reveal-delay-4 { transition-delay: 0.52s; }
+
+  /* ══════════════════════════════════════
+     TOOLTIP
+  ══════════════════════════════════════ */
+  .tooltip {
+    position: fixed;
+    background: rgba(15,10,26,0.95);
+    backdrop-filter: blur(14px);
+    border: 1px solid var(--cyan);
+    border-radius: 8px;
+    padding: 9px 13px;
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    color: var(--cyan);
+    pointer-events: none;
+    z-index: 5000;
+    opacity: 0;
+    transition: opacity 0.2s;
+    max-width: 220px;
+    line-height: 1.6;
+  }
+  .tooltip.show { opacity: 1; }
+
+  /* ══════════════════════════════════════
+     CRT SCANLINES
+  ══════════════════════════════════════ */
+  body::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: repeating-linear-gradient(
+      0deg, transparent, transparent 2px,
+      rgba(0,0,0,0.012) 2px, rgba(0,0,0,0.012) 4px
+    );
+    pointer-events: none;
+    z-index: 9000;
+  }
+
+  /* ══════════════════════════════════════
+     BRANDING
+  ══════════════════════════════════════ */
+  .brand-tag {
+    position: fixed;
+    bottom: 18px;
+    left: 24px;
+    font-family: 'Space Mono', monospace;
+    font-size: 8px;
+    letter-spacing: 3px;
+    color: rgba(124,111,153,0.35);
+    text-transform: uppercase;
+    z-index: 500;
+  }
+
+  /* ══════════════════════════════════════
+     RESPONSIVE
+  ══════════════════════════════════════ */
+  /* ══════════════════════════════════════
+     BG MODE TOGGLE
+  ══════════════════════════════════════ */
+  .bg-toggle {
+    position: fixed;
+    bottom: 18px;
+    right: 24px;
+    z-index: 600;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-family: 'Space Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 1px;
+    color: var(--muted);
+    text-transform: uppercase;
+  }
+  .bg-toggle-label { opacity: 0.6; transition: opacity 0.3s; }
+  .bg-toggle-label.active { opacity: 1; color: var(--cyan); }
+  .bg-toggle-switch {
+    width: 36px;
+    height: 18px;
+    background: rgba(168,85,247,0.15);
+    border: 1px solid rgba(168,85,247,0.3);
+    border-radius: 9px;
+    cursor: pointer;
+    position: relative;
+    transition: all 0.3s;
+  }
+  .bg-toggle-switch::after {
+    content: '';
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 12px;
+    height: 12px;
+    background: var(--cyan);
+    border-radius: 50%;
+    transition: transform 0.3s;
+    box-shadow: 0 0 6px rgba(168,85,247,0.4);
+  }
+  .bg-toggle-switch.img-mode::after {
+    transform: translateX(18px);
+  }
+  .bg-toggle-switch.img-mode {
+    background: rgba(168,85,247,0.25);
+  }
+
+  /* When in image mode, hide videos and show bg images */
+  body.bg-image-mode .xfade-video { display: none !important; }
+
+  @media (max-width: 768px) {
+    .ch1-layout { grid-template-columns: 1fr; gap: 40px; }
+    .nav-dots { display: none; }
+    body { cursor: auto; }
+    .cursor, .cursor-ring { display: none; }
+    .brand-tag { display: none; }
+    section { padding: 60px 20px; }
+    .debug-step { flex-direction: column; gap: 8px; }
+    .debug-step-num { width: 32px; height: 32px; }
+    .match-card { flex-wrap: wrap; }
+    .match-card .match-tech { margin-top: 4px; }
+  }
+</style>
+</head>
+<body>
+
+  <!-- Global UI -->
+  <div class="cursor" id="cursor"></div>
+  <div class="cursor-ring" id="cursorRing"></div>
+  <div class="progress-bar" id="progressBar"></div>
+  <div class="tooltip" id="tooltip"></div>
+  <div class="brand-tag">Cheil Germany — Internal Learning Series</div>
+
+  <!-- BG Mode Toggle -->
+  <div class="bg-toggle">
+    <span class="bg-toggle-label active" id="lblVideo">Video</span>
+    <div class="bg-toggle-switch" id="bgToggle" onclick="toggleBgMode()"></div>
+    <span class="bg-toggle-label" id="lblImage">Image</span>
+  </div>
+
+  <!-- Navigation dots -->
+  <nav class="nav-dots" id="navDots">
+    <div class="nav-dot active" data-target="hero" data-label="Intro"></div>
+    <div class="nav-dot" data-target="chapter1" data-label="Creative Session"></div>
+    <div class="nav-dot" data-target="chapter2" data-label="Everything Down"></div>
+    <div class="nav-dot" data-target="quiz" data-label="Quiz"></div>
+    <div class="nav-dot" data-target="outro" data-label="What's Next"></div>
+  </nav>
+
+  <!-- ════════════════════════════════════════════
+       HERO
+  ════════════════════════════════════════════ -->
+  <section id="hero" class="scene-wrap">
+    <div class="scene-bg" id="bg-hero" style="overflow:hidden;">
+      <video class="xfade-video" id="xfade-a" autoplay muted playsinline>
+        <source src="bg_01_hero.mp4" type="video/mp4">
+      </video>
+      <video class="xfade-video" id="xfade-b" muted playsinline style="opacity:0;">
+        <source src="bg_01_hero.mp4" type="video/mp4">
+      </video>
+    </div>
+    <div class="scene-overlay"></div>
+    <div class="hero-grid"></div>
+    <div class="scene-fade-bottom"></div>
+    <div id="particles"></div>
+
+    <div class="scene-content">
+      <div class="hero-label">Cheil Germany — Learning Series</div>
+      <h1 class="hero-title">
+        What does a<br><span class="hl">Creative</span>
+        <span class="line2">Technologist</span>
+        actually do?
+      </h1>
+      <p class="hero-sub">
+        You think it's just code? That someone writes a few lines and magic happens?
+        Welcome to the world between art and engineering — where wild ideas become real experiences.
+      </p>
+      <div class="hero-scroll">
+        <span>SCROLL TO ENTER</span>
+        <div class="scroll-line"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ════════════════════════════════════════════
+       CHAPTER 1 — THE CREATIVE SESSION
+  ════════════════════════════════════════════ -->
+  <section id="chapter1" class="scene-wrap">
+    <div class="scene-bg" id="bg-ch1" style="overflow:hidden;">
+      <video class="xfade-video" id="xfade-c" autoplay muted playsinline>
+        <source src="bg_02_creative_session.mp4" type="video/mp4">
+      </video>
+      <video class="xfade-video" id="xfade-d" muted playsinline style="opacity:0;">
+        <source src="bg_02_creative_session.mp4" type="video/mp4">
+      </video>
+    </div>
+    <div class="scene-overlay"></div>
+    <div class="scene-fade-top"></div>
+    <div class="scene-fade-bottom"></div>
+
+    <div class="scene-content">
+      <div class="ch1-layout">
+        <!-- TEXT SIDE -->
+        <div class="glass-panel">
+          <div class="chapter-tag reveal">Chapter 01</div>
+          <h2 class="section-title reveal reveal-delay-1">The Creative<br>Session</h2>
+          <p class="section-body reveal reveal-delay-2">
+            The creatives have an idea: "What if the environment reacts to people?"
+            Your job isn't to say "that's impossible." Your job is to say "yes — and here's the technology that makes it real."
+            <br><br>
+            Every concept needs a technical partner. Match the creative vision to the right technology.
+          </p>
+          <div class="ch1-stats reveal reveal-delay-3">
+            <div class="stat-card">
+              <div class="stat-num" id="counter1">0</div>
+              <div class="stat-label">Technologies Mastered</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-num" id="counter2">0%</div>
+              <div class="stat-label">Ideas Start as "Impossible"</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-num" id="counter3">0</div>
+              <div class="stat-label">Lines of Code Per Project</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-num" id="counter4">0</div>
+              <div class="stat-label">Cups of Coffee / Debug Session</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- INTERACTIVE SIDE -->
+        <div class="match-container reveal reveal-delay-2">
+          <div class="match-zone" id="matchZone">
+            <div class="match-card" data-answer="body-tracking" data-tip="Skeletal tracking maps body movement to on-screen elements in real time">
+              <div class="match-emoji">🏃</div>
+              <div class="match-idea">"Users control a game with their body on a giant screen"</div>
+              <div class="match-tech" id="mt0">?</div>
+            </div>
+            <div class="match-card" data-answer="spatial-sensors" data-tip="LiDAR and depth sensors create invisible interaction zones in physical spaces">
+              <div class="match-emoji">🏬</div>
+              <div class="match-idea">"The store reacts to people walking by"</div>
+              <div class="match-tech" id="mt1">?</div>
+            </div>
+            <div class="match-card" data-answer="ai-vision" data-tip="Neural style transfer and generative models transform images in real time">
+              <div class="match-emoji">🎨</div>
+              <div class="match-idea">"A filter that transforms your face into art"</div>
+              <div class="match-tech" id="mt2">?</div>
+            </div>
+            <div class="match-card" data-answer="llm-chatbot" data-tip="Large Language Models process natural language to create human-like conversations">
+              <div class="match-emoji">💬</div>
+              <div class="match-idea">"A chatbot that feels human"</div>
+              <div class="match-tech" id="mt3">?</div>
+            </div>
+          </div>
+
+          <div class="match-options" id="matchOptions">
+            <div class="match-opt" data-value="body-tracking">Body Tracking</div>
+            <div class="match-opt" data-value="llm-chatbot">LLM / AI Chatbot</div>
+            <div class="match-opt" data-value="spatial-sensors">Spatial Sensors</div>
+            <div class="match-opt" data-value="ai-vision">AI Vision</div>
+          </div>
+
+          <div class="match-progress">
+            <div class="match-progress-track"><div class="match-progress-fill" id="matchProgress"></div></div>
+            <div class="match-pct" id="matchPct">0/4</div>
+          </div>
+          <div class="match-complete-msg" id="matchComplete">
+            &#10003; Perfect. You just did what a Creative Technologist does every day — translate vision into viable technology.
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ════════════════════════════════════════════
+       CHAPTER 2 — FRIDAY, 18:47
+  ════════════════════════════════════════════ -->
+  <section id="chapter2" class="scene-wrap">
+    <div class="scene-bg" id="bg-ch2" style="overflow:hidden;">
+      <video class="xfade-video" id="xfade-e" autoplay muted playsinline>
+        <source src="bg_03_system_down.mp4" type="video/mp4">
+      </video>
+      <video class="xfade-video" id="xfade-f" muted playsinline style="opacity:0;">
+        <source src="bg_03_system_down.mp4" type="video/mp4">
+      </video>
+    </div>
+    <div class="scene-overlay"></div>
+    <div class="scene-fade-top"></div>
+    <div class="scene-fade-bottom"></div>
+
+    <div class="scene-content" style="display:flex; flex-direction:column; align-items:center; gap:30px;">
+      <div class="ch2-header">
+        <div class="chapter-tag reveal">Chapter 02</div>
+        <h2 class="section-title reveal reveal-delay-1">Friday, 18:47<br><span style="color:var(--magenta)">Everything Is Down</span></h2>
+        <p class="section-body reveal reveal-delay-2" style="margin: 0 auto; text-align:center;">
+          The tracking system across all German stores just went dark. No data. No visibility.
+          Your phone buzzes. It's Friday evening. Everyone's leaving. Except you.
+          <br><br>
+          <strong style="color:var(--magenta)">Diagnose the problem. Fix it. Now.</strong>
+        </p>
+      </div>
+
+      <!-- Terminal display -->
+      <div class="terminal-wrapper reveal reveal-delay-3">
+        <div class="terminal-toolbar">
+          <div class="terminal-dots"><span></span><span></span><span></span></div>
+          <span class="toolbar-title">// tracking-system-de</span>
+          <span class="toolbar-badge" id="systemStatus">&#9888; SYSTEM OFFLINE</span>
+        </div>
+        <div class="terminal-body" id="terminalBody">
+          <div class="terminal-line"><span class="prompt">$</span> monitoring --status --region=DE</div>
+          <div class="terminal-line"><span class="error">ERROR: Connection refused — all 47 store nodes unresponsive</span></div>
+          <div class="terminal-line"><span class="error">ERROR: Last heartbeat received 00:12:34 ago</span></div>
+          <div class="terminal-line"><span class="warn">WARN: Data pipeline buffer at 98% capacity</span></div>
+          <div class="terminal-line"><span class="prompt">$</span> <span style="color:var(--text)">What's your first move?</span></div>
+        </div>
+      </div>
+
+      <!-- Debug steps -->
+      <div class="debug-steps reveal reveal-delay-4" id="debugSteps">
+        <!-- Step 1 -->
+        <div class="debug-step active" data-step="1">
+          <div class="debug-step-num">01</div>
+          <div class="debug-question">
+            <div class="debug-q-text">Step 1: Where do you look first?</div>
+            <div class="debug-options">
+              <button class="debug-opt" onclick="debugAnswer(1, this, false)">Restart all store servers</button>
+              <button class="debug-opt" onclick="debugAnswer(1, this, true)">Check the central API gateway logs</button>
+              <button class="debug-opt" onclick="debugAnswer(1, this, false)">Call each store manager</button>
+            </div>
+            <div class="debug-feedback">
+              <span class="success">&#10003; Correct.</span> Always start at the center, not the edges. If all 47 stores went dark simultaneously, the problem is upstream — at the gateway, not the individual nodes.
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 2 -->
+        <div class="debug-step" data-step="2">
+          <div class="debug-step-num">02</div>
+          <div class="debug-question">
+            <div class="debug-q-text">Step 2: The API gateway shows an expired SSL certificate. What now?</div>
+            <div class="debug-options">
+              <button class="debug-opt" onclick="debugAnswer(2, this, false)">Disable SSL entirely to restore connection</button>
+              <button class="debug-opt" onclick="debugAnswer(2, this, false)">Wait for IT to handle it on Monday</button>
+              <button class="debug-opt" onclick="debugAnswer(2, this, true)">Renew the certificate and restart the gateway</button>
+            </div>
+            <div class="debug-feedback">
+              <span class="success">&#10003; Right call.</span> An expired SSL certificate blocks all secure connections. Renewing it and restarting the gateway is the targeted fix. Disabling SSL would be a massive security risk.
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 3 -->
+        <div class="debug-step" data-step="3">
+          <div class="debug-step-num">03</div>
+          <div class="debug-question">
+            <div class="debug-q-text">Step 3: Gateway is back. But stores are still showing as offline. Why?</div>
+            <div class="debug-options">
+              <button class="debug-opt" onclick="debugAnswer(3, this, true)">Cached DNS entries — flush and force reconnect</button>
+              <button class="debug-opt" onclick="debugAnswer(3, this, false)">The stores' hardware is broken</button>
+              <button class="debug-opt" onclick="debugAnswer(3, this, false)">Rewrite the entire tracking codebase</button>
+            </div>
+            <div class="debug-feedback">
+              <span class="success">&#10003; Nailed it.</span> Stale DNS cache. The store nodes were trying to connect to the old certificate endpoint. A DNS flush and forced reconnect brings them all back online. System restored at 19:23.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="debug-complete" id="debugComplete">
+        &#127881; System restored at 19:23. All 47 stores back online. Data pipeline flushing buffer.<br>
+        <span style="color:var(--muted)">This is the part nobody sees. No applause. No presentation. Just a Friday evening saved by knowing how systems actually work.</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ════════════════════════════════════════════
+       QUIZ
+  ════════════════════════════════════════════ -->
+  <section id="quiz" class="scene-wrap">
+    <div class="scene-bg" id="bg-quiz" style="overflow:hidden;">
+      <video class="xfade-video" id="xfade-g" autoplay muted playsinline>
+        <source src="bg_04_quiz.mp4" type="video/mp4">
+      </video>
+      <video class="xfade-video" id="xfade-h" muted playsinline style="opacity:0;">
+        <source src="bg_04_quiz.mp4" type="video/mp4">
+      </video>
+    </div>
+    <div class="scene-overlay"></div>
+    <div class="scene-fade-top"></div>
+    <div class="scene-fade-bottom"></div>
+
+    <div class="scene-content quiz-container">
+      <div class="quiz-number reveal">Q1</div>
+      <div class="quiz-badge reveal">&#9889; Knowledge Check</div>
+
+      <div class="quiz-scenario reveal reveal-delay-1">
+        <strong style="color:var(--yellow)">SCENARIO: THE KADEWE PROJECT</strong><br><br>
+        You're building a reactive spatial experience for KaDeWe, Berlin's iconic department store.
+        3D sensors track people in real time. Devices around them — screens, speakers, lights — react automatically as shoppers move through the space.
+        <br><br>
+        The client asks: <strong style="color:var(--text)">"What happens when 20 people enter the zone at the same time?"</strong>
+      </div>
+
+      <p class="quiz-question reveal reveal-delay-1">
+        How do you handle the scalability challenge?
+      </p>
+
+      <div class="quiz-options reveal reveal-delay-2" id="quizOptions">
+        <button class="quiz-option" onclick="answerQuiz(this, false)">
+          <div class="option-letter">A</div>
+          "We'll just add more sensors until it works — hardware solves everything."
+        </button>
+        <button class="quiz-option" onclick="answerQuiz(this, false)">
+          <div class="option-letter">B</div>
+          "We cap it at 5 people and ignore the rest. Keep it simple."
+        </button>
+        <button class="quiz-option" onclick="answerQuiz(this, true)">
+          <div class="option-letter">C</div>
+          "We design zones with priority layers — closest interactions get full response, others get ambient effects. Graceful degradation."
+        </button>
+        <button class="quiz-option" onclick="answerQuiz(this, false)">
+          <div class="option-letter">D</div>
+          "20 people at once won't happen in practice, so we don't need to plan for it."
+        </button>
+      </div>
+
+      <div class="quiz-feedback correct-fb" id="feedbackCorrect">
+        <div class="fb-icon">&#10024;</div>
+        <div class="fb-text">
+          <strong>Exactly how a Creative Technologist thinks.</strong>
+          You don't throw hardware at the problem or ignore edge cases. You design smart systems: priority zones, proximity-based interaction layers, and graceful degradation. The closest person gets the full immersive response; others receive ambient effects like lighting shifts or sound changes. The experience scales elegantly instead of breaking.
+        </div>
+      </div>
+      <div class="quiz-feedback wrong-fb" id="feedbackWrong">
+        <div class="fb-icon">&#128161;</div>
+        <div class="fb-text">
+          <strong>Not quite.</strong>
+          A Creative Technologist plans for real-world conditions. The answer is graceful degradation with priority zones — designing the system so that the closest interactions get full response while others receive ambient effects. You never ignore edge cases, and you never assume hardware alone will solve a design problem.
+        </div>
+      </div>
+
+      <button class="quiz-next" id="quizNext" onclick="document.getElementById('outro').scrollIntoView({behavior:'smooth'})">
+        Continue &#8594;
+      </button>
+    </div>
+  </section>
+
+  <!-- ════════════════════════════════════════════
+       OUTRO
+  ════════════════════════════════════════════ -->
+  <section id="outro" class="scene-wrap">
+    <div class="scene-bg" id="bg-outro" style="overflow:hidden;">
+      <video class="xfade-video" id="xfade-i" autoplay muted playsinline>
+        <source src="bg_05_outro.mp4" type="video/mp4">
+      </video>
+      <video class="xfade-video" id="xfade-j" muted playsinline style="opacity:0;">
+        <source src="bg_05_outro.mp4" type="video/mp4">
+      </video>
+    </div>
+    <div class="scene-overlay"></div>
+    <div class="scene-fade-top"></div>
+    <div class="scene-fade-bottom"></div>
+
+    <div class="scene-content" style="display:flex; flex-direction:column; align-items:center;">
+      <div class="chapter-tag reveal">What's Next</div>
+      <h2 class="section-title reveal reveal-delay-1" style="text-align:center;">
+        There's More<br>To the Story
+      </h2>
+      <p class="section-body reveal reveal-delay-2" style="text-align:center; margin: 0 auto;">
+        You've seen two sides of Creative Technology — the creative partner and the emergency responder.
+        But there's so much more. The prototype that changes everything. The AI filter that goes viral. The launch day where nothing works until it does.
+      </p>
+
+      <div class="coming-chips reveal reveal-delay-3">
+        <div class="coming-chip active">&#10003; The Creative Session</div>
+        <div class="coming-chip active">&#10003; Everything Is Down</div>
+        <div class="coming-chip">&#9671; The Prototype</div>
+        <div class="coming-chip">&#9671; The AI Filter</div>
+        <div class="coming-chip">&#9671; Launch Day</div>
+        <div class="coming-chip">&#9671; The Demo That Matters</div>
+      </div>
+    </div>
+  </section>
+
+<script>
+  /* ══════════════════════════════════════
+     CUSTOM CURSOR
+  ══════════════════════════════════════ */
+  const cursor = document.getElementById('cursor');
+  const ring = document.getElementById('cursorRing');
+  let mx = 0, my = 0, rx = 0, ry = 0;
+
+  document.addEventListener('mousemove', e => {
+    mx = e.clientX; my = e.clientY;
+    cursor.style.left = mx + 'px';
+    cursor.style.top = my + 'px';
+  });
+
+  (function animRing() {
+    rx += (mx - rx) * 0.11;
+    ry += (my - ry) * 0.11;
+    ring.style.left = rx + 'px';
+    ring.style.top = ry + 'px';
+    requestAnimationFrame(animRing);
+  })();
+
+  /* ══════════════════════════════════════
+     FLOATING PARTICLES
+  ══════════════════════════════════════ */
+  const words = ['Three.js','Node.js','WebGL','API','Kinect','Arduino','Shader','Claude','NanoBanana','MQTT','OSC','TouchDesigner','Unity','Latency','FPS','SDK','LiDAR','OpenCV','TensorFlow','HDMI','UDP','Serial','Prototype','Sensor','LED','PWM'];
+  const pCont = document.getElementById('particles');
+
+  function spawnP() {
+    const el = document.createElement('div');
+    el.className = 'data-particle';
+    el.textContent = words[Math.floor(Math.random() * words.length)];
+    el.style.cssText = `left:${Math.random()*100}vw; animation-duration:${9+Math.random()*14}s; animation-delay:${Math.random()*3}s; z-index:2; position:absolute;`;
+    pCont.appendChild(el);
+    setTimeout(() => el.remove(), 26000);
+  }
+  setInterval(spawnP, 700);
+  for (let i = 0; i < 10; i++) spawnP();
+
+  /* ══════════════════════════════════════
+     VIDEO CROSSFADE LOOP ENGINE
+  ══════════════════════════════════════ */
+  function initCrossfade(idA, idB, fadeDur) {
+    fadeDur = fadeDur || 0.5;
+    const a = document.getElementById(idA);
+    const b = document.getElementById(idB);
+    if (!a || !b) return;
+    let active = a, standby = b, fading = false;
+
+    function scheduleNext(vid) {
+      const ci = setInterval(() => {
+        if (!vid.duration || isNaN(vid.duration)) return;
+        const rem = vid.duration - vid.currentTime;
+        if (rem <= fadeDur + 0.05 && !fading) {
+          fading = true;
+          clearInterval(ci);
+          standby.currentTime = 0;
+          standby.play().catch(() => {});
+          standby.style.opacity = '1';
+          active.style.opacity = '0';
+          setTimeout(() => {
+            active.pause();
+            active.currentTime = 0;
+            active.style.opacity = '0';
+            const tmp = active;
+            active = standby;
+            standby = tmp;
+            fading = false;
+            scheduleNext(active);
+          }, fadeDur * 1000 + 50);
+        }
+      }, 80);
+    }
+
+    a.addEventListener('loadedmetadata', () => {
+      a.play().catch(() => {});
+      scheduleNext(a);
+    }, { once: true });
+    if (a.readyState >= 1) {
+      a.play().catch(() => {});
+      scheduleNext(a);
+    }
+  }
+
+  initCrossfade('xfade-a', 'xfade-b');
+  initCrossfade('xfade-c', 'xfade-d');
+  initCrossfade('xfade-e', 'xfade-f');
+  initCrossfade('xfade-g', 'xfade-h');
+  initCrossfade('xfade-i', 'xfade-j');
+
+  /* ══════════════════════════════════════
+     PARALLAX
+  ══════════════════════════════════════ */
+  const parallaxItems = [
+    { el: document.getElementById('bg-hero'),  speed: 0.3  },
+    { el: document.getElementById('bg-ch1'),   speed: 0.25 },
+    { el: document.getElementById('bg-ch2'),   speed: 0.25 },
+    { el: document.getElementById('bg-quiz'),  speed: 0.2  },
+    { el: document.getElementById('bg-outro'), speed: 0.25 },
+  ];
+
+  function updateParallax() {
+    parallaxItems.forEach(({ el, speed }) => {
+      if (!el || !el.parentElement) return;
+      const rect = el.parentElement.getBoundingClientRect();
+      const offset = -rect.top * speed;
+      el.style.transform = `translateY(${offset}px) scale(1.08)`;
+    });
+  }
+
+  /* ══════════════════════════════════════
+     SCROLL HANDLER
+  ══════════════════════════════════════ */
+  const sections = ['hero', 'chapter1', 'chapter2', 'quiz', 'outro'];
+  const dots = document.querySelectorAll('.nav-dot');
+
+  dots.forEach(dot => dot.addEventListener('click', () => {
+    document.getElementById(dot.dataset.target).scrollIntoView({ behavior: 'smooth' });
+  }));
+
+  let ch1Counted = false, ch2Entered = false;
+
+  window.addEventListener('scroll', () => {
+    const scrolled = window.scrollY;
+    const total = document.body.scrollHeight - window.innerHeight;
+    document.getElementById('progressBar').style.width = (scrolled / total * 100) + '%';
+
+    sections.forEach((id, i) => {
+      const el = document.getElementById(id);
+      const rect = el.getBoundingClientRect();
+      if (rect.top <= window.innerHeight * 0.45 && rect.bottom >= window.innerHeight * 0.45) {
+        dots.forEach(d => d.classList.remove('active'));
+        dots[i].classList.add('active');
+      }
+    });
+
+    document.querySelectorAll('.reveal:not(.visible)').forEach(el => {
+      if (el.getBoundingClientRect().top < window.innerHeight * 0.84) {
+        el.classList.add('visible');
+      }
+    });
+
+    updateParallax();
+
+    // Chapter 1 counters
+    const ch1 = document.getElementById('chapter1');
+    if (!ch1Counted && ch1.getBoundingClientRect().top < window.innerHeight * 0.6) {
+      ch1Counted = true;
+      animCounter('counter1', 0, 15, 1600, v => v.toString());
+      animCounter('counter2', 0, 70, 1800, v => v + '%');
+      animCounter('counter3', 0, 12000, 2000, v => v.toLocaleString());
+      animCounter('counter4', 0, 7, 1200, v => v.toString());
+    }
+  }, { passive: true });
+
+  setTimeout(() => {
+    document.querySelectorAll('.reveal').forEach(el => {
+      if (el.getBoundingClientRect().top < window.innerHeight * 0.84) el.classList.add('visible');
+    });
+    updateParallax();
+  }, 100);
+
+  /* ══════════════════════════════════════
+     COUNTER ANIMATION
+  ══════════════════════════════════════ */
+  function animCounter(id, from, to, dur, fmt) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    const start = performance.now();
+    (function update(now) {
+      const t = Math.min((now - start) / dur, 1);
+      const ease = 1 - Math.pow(1 - t, 3);
+      el.textContent = fmt(Math.round(from + (to - from) * ease));
+      if (t < 1) requestAnimationFrame(update);
+    })(performance.now());
+  }
+
+  /* ══════════════════════════════════════
+     TOOLTIP
+  ══════════════════════════════════════ */
+  const tooltip = document.getElementById('tooltip');
+  document.querySelectorAll('[data-tip]').forEach(el => {
+    el.addEventListener('mouseenter', e => {
+      tooltip.textContent = e.currentTarget.dataset.tip;
+      tooltip.classList.add('show');
+    });
+    el.addEventListener('mousemove', e => {
+      tooltip.style.left = (e.clientX + 18) + 'px';
+      tooltip.style.top = (e.clientY - 8) + 'px';
+    });
+    el.addEventListener('mouseleave', () => tooltip.classList.remove('show'));
+  });
+
+  /* ══════════════════════════════════════
+     CHAPTER 1: MATCHING INTERACTIVE
+  ══════════════════════════════════════ */
+  let selectedCard = null;
+  let matchCount = 0;
+  const TOTAL_MATCHES = 4;
+
+  document.querySelectorAll('.match-card').forEach(card => {
+    card.addEventListener('click', function() {
+      if (this.classList.contains('revealed')) return;
+      if (selectedCard) selectedCard.style.boxShadow = '';
+      selectedCard = this;
+      this.style.boxShadow = '0 0 20px rgba(168,85,247,0.3), inset 0 0 10px rgba(168,85,247,0.05)';
+    });
+  });
+
+  document.querySelectorAll('.match-opt').forEach(opt => {
+    opt.addEventListener('click', function() {
+      if (!selectedCard || this.classList.contains('used')) return;
+      const answer = selectedCard.dataset.answer;
+      const value = this.dataset.value;
+
+      if (answer === value) {
+        selectedCard.classList.add('revealed');
+        selectedCard.style.boxShadow = '';
+        const idx = Array.from(document.querySelectorAll('.match-card')).indexOf(selectedCard);
+        const techEl = document.getElementById('mt' + idx);
+        techEl.textContent = this.textContent;
+        this.classList.add('used');
+        matchCount++;
+
+        document.getElementById('matchProgress').style.width = (matchCount / TOTAL_MATCHES * 100) + '%';
+        document.getElementById('matchPct').textContent = matchCount + '/' + TOTAL_MATCHES;
+
+        if (matchCount === TOTAL_MATCHES) {
+          document.getElementById('matchComplete').style.display = 'block';
+        }
+        selectedCard = null;
+      } else {
+        selectedCard.classList.add('wrong');
+        setTimeout(() => selectedCard.classList.remove('wrong'), 500);
+      }
+    });
+  });
+
+  /* ══════════════════════════════════════
+     CHAPTER 2: DEBUG FLOW
+  ══════════════════════════════════════ */
+  let currentStep = 1;
+
+  function debugAnswer(step, btn, correct) {
+    const stepEl = btn.closest('.debug-step');
+    const opts = stepEl.querySelectorAll('.debug-opt');
+
+    if (correct) {
+      btn.classList.add('correct');
+      opts.forEach(o => { if (o !== btn) o.classList.add('disabled'); });
+      stepEl.classList.remove('active');
+      stepEl.classList.add('solved');
+
+      // Add terminal output
+      const term = document.getElementById('terminalBody');
+      const messages = {
+        1: '<div class="terminal-line"><span class="prompt">$</span> gateway-logs --tail 50</div><div class="terminal-line"><span class="success">&#10003; Root cause identified: SSL certificate expired 12:34 ago</span></div>',
+        2: '<div class="terminal-line"><span class="prompt">$</span> ssl-renew --force && gateway restart</div><div class="terminal-line"><span class="success">&#10003; Gateway SSL renewed. Service restarting...</span></div><div class="terminal-line"><span class="warn">WARN: 47 nodes still showing stale connection</span></div>',
+        3: '<div class="terminal-line"><span class="prompt">$</span> dns-flush --all-nodes && reconnect --force</div><div class="terminal-line"><span class="success">&#10003; DNS cache flushed. Reconnecting 47 nodes...</span></div><div class="terminal-line"><span class="success">&#10003; 47/47 stores ONLINE. Pipeline buffer flushing.</span></div>'
+      };
+      term.innerHTML += messages[step];
+
+      if (step < 3) {
+        currentStep = step + 1;
+        const nextStep = document.querySelector('.debug-step[data-step="' + currentStep + '"]');
+        if (nextStep) {
+          nextStep.classList.add('active');
+        }
+      } else {
+        document.getElementById('debugComplete').style.display = 'block';
+        const badge = document.getElementById('systemStatus');
+        badge.textContent = '\u2713 SYSTEM ONLINE';
+        badge.style.cssText = 'background:rgba(52,211,153,.1);border:1px solid rgba(52,211,153,.3);color:var(--green)';
+      }
+    } else {
+      btn.classList.add('wrong');
+      setTimeout(() => btn.classList.remove('wrong'), 600);
+    }
+  }
+
+  /* ══════════════════════════════════════
+     QUIZ
+  ══════════════════════════════════════ */
+  function answerQuiz(btn, correct) {
+    document.querySelectorAll('.quiz-option').forEach(o => o.classList.add('answered'));
+    if (correct) {
+      btn.classList.add('correct');
+      document.getElementById('feedbackCorrect').classList.add('show');
+    } else {
+      btn.classList.add('wrong');
+      document.getElementById('feedbackWrong').classList.add('show');
+      document.querySelectorAll('.quiz-option')[2].classList.add('correct');
+    }
+    document.getElementById('quizNext').classList.add('show');
+  }
+
+  /* ══════════════════════════════════════
+     BG MODE TOGGLE (VIDEO / IMAGE)
+  ══════════════════════════════════════ */
+  function toggleBgMode() {
+    const toggle = document.getElementById('bgToggle');
+    const body = document.body;
+    const isImage = toggle.classList.toggle('img-mode');
+
+    document.getElementById('lblVideo').classList.toggle('active', !isImage);
+    document.getElementById('lblImage').classList.toggle('active', isImage);
+
+    if (isImage) {
+      body.classList.add('bg-image-mode');
+      document.querySelectorAll('.xfade-video').forEach(v => v.pause());
+    } else {
+      body.classList.remove('bg-image-mode');
+      document.querySelectorAll('.xfade-video').forEach(v => {
+        v.style.display = '';
+        if (v.id.match(/xfade-[acegi]/)) {
+          v.style.opacity = '1';
+          v.play().catch(() => {});
+        }
+      });
+    }
+  }
+</script>
+</body>
+</html>

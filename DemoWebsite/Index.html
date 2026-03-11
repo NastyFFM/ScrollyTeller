@@ -1,0 +1,1515 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>What Does a Data Analyst Actually Do? — Cheil Germany</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Bebas+Neue&family=DM+Sans:wght@300;400;500&display=swap');
+
+  :root {
+    --bg: #060810;
+    --bg2: #0c0f1a;
+    --bg3: #111520;
+    --cyan: #00e5ff;
+    --magenta: #ff2d78;
+    --green: #00ff9f;
+    --yellow: #ffe600;
+    --text: #e8eaf6;
+    --muted: #5a6080;
+    --card: rgba(10,13,28,0.75);
+    --border: rgba(0,229,255,0.15);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* ══════════════════════════════════════
+     SCENE BACKGROUND SYSTEM
+     Later: swap <div class="scene-bg"> for
+     <video class="scene-bg" autoplay muted loop playsinline>
+       <source src="scene-hero.mp4" type="video/mp4">
+     </video>
+     ══════════════════════════════════════ */
+
+  .scene-wrap {
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* The background layer — image now, video later */
+  .scene-bg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    /* Subtle parallax via JS */
+    will-change: transform;
+    transition: transform 0.05s linear;
+  }
+
+  /* Dark cinematic overlay — keeps text legible */
+  .scene-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+  }
+
+  /* Gradient masks at top/bottom for smooth transitions */
+  .scene-fade-bottom {
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 220px;
+    background: linear-gradient(to bottom, transparent, var(--bg));
+    z-index: 2;
+    pointer-events: none;
+  }
+  .scene-fade-top {
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 120px;
+    background: linear-gradient(to top, transparent, var(--bg));
+    z-index: 2;
+    pointer-events: none;
+  }
+
+  /* Section content always above background layers */
+  .scene-content {
+    position: relative;
+    z-index: 3;
+  }
+
+  /* ─────────────────────────────
+     HERO — BG_01
+     Overlay: deep radial vignette, keeps center bright
+  ───────────────────────────── */
+  #hero .scene-bg {
+    /* Video is live — no fallback image needed */
+    background-color: #060c1a;
+  }
+  #hero .scene-overlay {
+    background: radial-gradient(ellipse 80% 80% at 50% 60%,
+      rgba(0,8,20,0.45) 0%,
+      rgba(4,6,16,0.75) 55%,
+      rgba(2,4,12,0.94) 100%);
+  }
+
+  /* ─────────────────────────────
+     CHAPTER 1 — BG_02
+     Overlay: horizontal gradient, left darker for text
+  ───────────────────────────── */
+  #chapter1 .scene-bg {
+    background-image: url('bg_02_collection.jpg');
+    background-color: #070a18;
+  }
+  #chapter1 .scene-overlay {
+    background: linear-gradient(105deg,
+      rgba(4,6,18,0.88) 0%,
+      rgba(4,6,18,0.72) 45%,
+      rgba(4,6,18,0.35) 100%);
+  }
+
+  /* ─────────────────────────────
+     CHAPTER 2 — BG_03
+     Overlay: strong center vignette, magenta tint
+  ───────────────────────────── */
+  #chapter2 .scene-bg {
+    background-image: url('bg_03_cleaning.jpg');
+    background-color: #0d0810;
+  }
+  #chapter2 .scene-overlay {
+    background:
+      radial-gradient(ellipse 100% 70% at 50% 50%,
+        rgba(30,4,18,0.4) 0%,
+        rgba(8,4,14,0.82) 100%);
+  }
+
+  /* ─────────────────────────────
+     QUIZ — BG_04
+     Overlay: almost opaque, subtle glow in center
+  ───────────────────────────── */
+  #quiz .scene-bg {
+    background-image: url('bg_04_quiz.jpg');
+    background-color: #060810;
+  }
+  #quiz .scene-overlay {
+    background:
+      radial-gradient(ellipse 60% 60% at 50% 50%,
+        rgba(0,20,40,0.5) 0%,
+        rgba(4,6,16,0.88) 100%);
+  }
+
+  /* ─────────────────────────────
+     OUTRO — BG_05
+     Overlay: bottom-heavy dark, top slightly open
+  ───────────────────────────── */
+  #outro .scene-bg {
+    background-image: url('bg_05_outro.jpg');
+    background-color: #060c16;
+  }
+  #outro .scene-overlay {
+    background: linear-gradient(to top,
+      rgba(6,8,16,0.96) 0%,
+      rgba(6,8,16,0.65) 50%,
+      rgba(6,8,16,0.4) 100%);
+  }
+
+  /* ══════════════════════════════════════
+     CUSTOM CURSOR
+  ══════════════════════════════════════ */
+  .cursor {
+    width: 10px; height: 10px;
+    background: var(--cyan);
+    border-radius: 50%;
+    position: fixed;
+    pointer-events: none;
+    z-index: 9999;
+    transform: translate(-50%, -50%);
+    mix-blend-mode: screen;
+  }
+  .cursor-ring {
+    width: 34px; height: 34px;
+    border: 1px solid rgba(0,229,255,0.45);
+    border-radius: 50%;
+    position: fixed;
+    pointer-events: none;
+    z-index: 9998;
+    transform: translate(-50%, -50%);
+  }
+
+  /* ══════════════════════════════════════
+     PROGRESS + NAV
+  ══════════════════════════════════════ */
+  .progress-bar {
+    position: fixed;
+    top: 0; left: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--cyan), var(--magenta));
+    z-index: 1000;
+    width: 0%;
+    box-shadow: 0 0 10px var(--cyan);
+    transition: width 0.1s linear;
+  }
+
+  .nav-dots {
+    position: fixed;
+    right: 26px;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 500;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .nav-dot {
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.2);
+    cursor: pointer;
+    transition: all 0.3s;
+    position: relative;
+  }
+  .nav-dot.active {
+    background: var(--cyan);
+    box-shadow: 0 0 8px var(--cyan);
+    transform: scale(1.5);
+  }
+  .nav-dot::after {
+    content: attr(data-label);
+    position: absolute;
+    right: 18px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-family: 'Space Mono', monospace;
+    font-size: 9px;
+    color: var(--muted);
+    white-space: nowrap;
+    opacity: 0;
+    transition: opacity 0.2s;
+    letter-spacing: 1px;
+  }
+  .nav-dot:hover::after, .nav-dot.active::after {
+    opacity: 1;
+    color: var(--cyan);
+  }
+
+  /* ══════════════════════════════════════
+     SECTIONS — base layout
+  ══════════════════════════════════════ */
+  section {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 80px 40px;
+  }
+
+  /* ══════════════════════════════════════
+     HERO
+  ══════════════════════════════════════ */
+  #hero {
+    flex-direction: column;
+    text-align: center;
+  }
+
+  /* Animated code grid on top of image */
+  .hero-grid {
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(0,229,255,0.025) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,229,255,0.025) 1px, transparent 1px);
+    background-size: 44px 44px;
+    animation: gridDrift 25s linear infinite;
+    z-index: 2;
+    pointer-events: none;
+  }
+  @keyframes gridDrift {
+    from { transform: translateY(0); }
+    to   { transform: translateY(44px); }
+  }
+
+  .hero-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 5px;
+    color: var(--cyan);
+    text-transform: uppercase;
+    margin-bottom: 24px;
+    opacity: 0;
+    animation: fadeUp 0.8s 0.4s forwards;
+  }
+  .hero-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(60px, 11vw, 150px);
+    line-height: 0.88;
+    letter-spacing: 3px;
+    opacity: 0;
+    animation: fadeUp 0.9s 0.6s forwards;
+    text-shadow: 0 0 80px rgba(0,229,255,0.15);
+  }
+  .hero-title .hl { color: var(--cyan); }
+  .hero-title .line2 {
+    display: block;
+    color: var(--magenta);
+    text-shadow: 0 0 80px rgba(255,45,120,0.2);
+  }
+  .hero-sub {
+    font-size: 18px;
+    color: rgba(200,210,240,0.75);
+    max-width: 560px;
+    line-height: 1.75;
+    margin: 28px auto 0;
+    font-weight: 300;
+    opacity: 0;
+    animation: fadeUp 0.8s 0.9s forwards;
+  }
+  .hero-scroll {
+    margin-top: 60px;
+    opacity: 0;
+    animation: fadeUp 0.8s 1.3s forwards;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    color: rgba(100,120,160,0.8);
+    font-family: 'Space Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 4px;
+  }
+  .scroll-line {
+    width: 1px; height: 52px;
+    background: linear-gradient(to bottom, var(--cyan), transparent);
+    animation: scrollPulse 2.2s ease-in-out infinite;
+  }
+  @keyframes scrollPulse {
+    0%,100% { opacity: 0.35; transform: scaleY(1); }
+    50% { opacity: 1; transform: scaleY(1.15); }
+  }
+
+  /* Floating data particles */
+  .data-particle {
+    position: absolute;
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    color: rgba(0,229,255,0.18);
+    pointer-events: none;
+    animation: floatParticle linear infinite;
+    z-index: 2;
+  }
+  @keyframes floatParticle {
+    from { transform: translateY(100vh); opacity: 0; }
+    8%   { opacity: 1; }
+    92%  { opacity: 0.6; }
+    to   { transform: translateY(-80px); opacity: 0; }
+  }
+
+  /* ══════════════════════════════════════
+     SHARED TEXT STYLES
+  ══════════════════════════════════════ */
+  .chapter-tag {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 4px;
+    color: var(--cyan);
+    text-transform: uppercase;
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .chapter-tag::before {
+    content: '';
+    width: 28px; height: 1px;
+    background: var(--cyan);
+  }
+  .section-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(44px, 6.5vw, 86px);
+    line-height: 0.93;
+    margin-bottom: 24px;
+    text-shadow: 0 2px 40px rgba(0,0,0,0.8);
+  }
+  .section-body {
+    font-size: 16.5px;
+    line-height: 1.82;
+    color: rgba(180,192,230,0.85);
+    max-width: 500px;
+    font-weight: 300;
+  }
+
+  /* Glassmorphism card for text panels over images */
+  .glass-panel {
+    background: rgba(6,8,20,0.6);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border: 1px solid rgba(0,229,255,0.1);
+    border-radius: 16px;
+    padding: 40px 44px;
+    box-shadow:
+      0 0 0 1px rgba(255,255,255,0.03) inset,
+      0 24px 60px rgba(0,0,0,0.5);
+  }
+
+  /* ══════════════════════════════════════
+     CHAPTER 1
+  ══════════════════════════════════════ */
+  #chapter1 { min-height: 100vh; }
+
+  .ch1-layout {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 80px;
+    max-width: 1100px;
+    width: 100%;
+    align-items: center;
+  }
+
+  /* Stats */
+  .ch1-stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 32px;
+  }
+  .stat-card {
+    background: rgba(10,13,28,0.7);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(0,229,255,0.12);
+    border-radius: 10px;
+    padding: 14px 18px;
+    transition: border-color 0.3s;
+  }
+  .stat-card:hover { border-color: rgba(0,229,255,0.4); }
+  .stat-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 34px;
+    color: var(--cyan);
+    line-height: 1;
+  }
+  .stat-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 8px;
+    color: var(--muted);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-top: 4px;
+  }
+
+  /* Sources visual */
+  .sources-visual {
+    position: relative;
+    height: 430px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .central-db {
+    width: 96px; height: 96px;
+    border-radius: 50%;
+    background: rgba(8,12,28,0.85);
+    backdrop-filter: blur(10px);
+    border: 2px solid var(--cyan);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 32px;
+    box-shadow: 0 0 40px rgba(0,229,255,0.25), inset 0 0 20px rgba(0,229,255,0.05);
+    position: relative;
+    z-index: 2;
+    animation: dbPulse 3.5s ease-in-out infinite;
+  }
+  @keyframes dbPulse {
+    0%,100% { box-shadow: 0 0 30px rgba(0,229,255,0.2); }
+    50%      { box-shadow: 0 0 60px rgba(0,229,255,0.5), 0 0 120px rgba(0,229,255,0.1); }
+  }
+  .source-node {
+    position: absolute;
+    width: 68px; height: 68px;
+    border-radius: 12px;
+    background: rgba(8,12,28,0.8);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(0,229,255,0.12);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    font-size: 22px;
+    cursor: pointer;
+    transition: all 0.3s;
+    opacity: 0;
+  }
+  .source-node:hover {
+    border-color: var(--cyan);
+    box-shadow: 0 0 24px rgba(0,229,255,0.25);
+    transform: scale(1.12) !important;
+  }
+  .source-node span {
+    font-family: 'Space Mono', monospace;
+    font-size: 7.5px;
+    color: var(--muted);
+    letter-spacing: 1px;
+  }
+  .source-node.visible { opacity: 1; }
+  .source-node:nth-child(2) { top: 10px; left: 50%; transform: translateX(-50%); }
+  .source-node:nth-child(3) { top: 75px; right: 18px; }
+  .source-node:nth-child(4) { bottom: 75px; right: 18px; }
+  .source-node:nth-child(5) { bottom: 10px; left: 50%; transform: translateX(-50%); }
+  .source-node:nth-child(6) { bottom: 75px; left: 18px; }
+  .source-node:nth-child(7) { top: 75px; left: 18px; }
+
+  /* Connector lines SVG */
+  .connector-svg {
+    position: absolute;
+    inset: 0;
+    width: 100%; height: 100%;
+    pointer-events: none;
+    z-index: 1;
+  }
+  .connector-line {
+    stroke: var(--cyan);
+    stroke-width: 1;
+    stroke-dasharray: 4 6;
+    opacity: 0;
+    transition: opacity 0.6s;
+    animation: dashMove 2s linear infinite;
+  }
+  .connector-line.visible { opacity: 0.25; }
+  @keyframes dashMove {
+    to { stroke-dashoffset: -20; }
+  }
+
+  /* ══════════════════════════════════════
+     CHAPTER 2
+  ══════════════════════════════════════ */
+  #chapter2 {
+    flex-direction: column;
+    gap: 50px;
+  }
+  .ch2-header {
+    text-align: center;
+    max-width: 700px;
+  }
+
+  .dirty-table-wrapper { width: 100%; max-width: 880px; }
+
+  .table-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: rgba(6,8,18,0.85);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(0,229,255,0.12);
+    border-bottom: none;
+    border-radius: 10px 10px 0 0;
+    padding: 12px 20px;
+  }
+  .toolbar-title {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    color: var(--cyan);
+    letter-spacing: 2px;
+  }
+  .toolbar-badge {
+    background: rgba(255,45,120,0.12);
+    border: 1px solid rgba(255,45,120,0.28);
+    color: var(--magenta);
+    font-family: 'Space Mono', monospace;
+    font-size: 9px;
+    padding: 4px 10px;
+    border-radius: 20px;
+    letter-spacing: 1px;
+  }
+  .dirty-table {
+    width: 100%;
+    border-collapse: collapse;
+    background: rgba(8,10,22,0.82);
+    backdrop-filter: blur(14px);
+    border: 1px solid rgba(0,229,255,0.1);
+    border-radius: 0 0 10px 10px;
+    overflow: hidden;
+  }
+  .dirty-table th {
+    background: rgba(6,8,16,0.9);
+    padding: 12px 16px;
+    text-align: left;
+    font-family: 'Space Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 2px;
+    color: var(--muted);
+    text-transform: uppercase;
+    border-bottom: 1px solid rgba(0,229,255,0.08);
+  }
+  .dirty-table td {
+    padding: 11px 16px;
+    font-family: 'Space Mono', monospace;
+    font-size: 12px;
+    border-bottom: 1px solid rgba(255,255,255,0.025);
+    transition: all 0.5s;
+  }
+  .dirty-table tr:last-child td { border-bottom: none; }
+  .dirty-table tr:hover td { background: rgba(0,229,255,0.025); }
+
+  .error-cell {
+    color: var(--magenta);
+    cursor: pointer;
+    position: relative;
+  }
+  .error-cell::after {
+    content: ' ⚠';
+    font-size: 11px;
+    animation: warnBlink 1.4s ease-in-out infinite;
+  }
+  @keyframes warnBlink {
+    0%,100% { opacity: 1; }
+    50%      { opacity: 0.2; }
+  }
+  .error-cell.fixed { color: var(--green); }
+  .error-cell.fixed::after { content: ' ✓'; animation: none; }
+
+  .fix-btn {
+    width: 100%;
+    margin-top: 16px;
+    padding: 14px;
+    background: transparent;
+    border: 1px solid var(--cyan);
+    color: var(--cyan);
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    cursor: pointer;
+    border-radius: 8px;
+    transition: all 0.3s;
+    backdrop-filter: blur(10px);
+  }
+  .fix-btn:hover:not(:disabled) {
+    background: rgba(0,229,255,0.07);
+    box-shadow: 0 0 24px rgba(0,229,255,0.2);
+  }
+  .fix-btn:disabled {
+    color: var(--green);
+    border-color: var(--green);
+    box-shadow: 0 0 20px rgba(0,255,159,0.15);
+  }
+
+  .clean-progress {
+    margin-top: 14px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .progress-track {
+    flex: 1; height: 3px;
+    background: rgba(255,255,255,0.05);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--cyan), var(--green));
+    width: 0%;
+    transition: width 0.8s cubic-bezier(.4,0,.2,1);
+    box-shadow: 0 0 8px var(--cyan);
+  }
+  .progress-pct {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    color: var(--cyan);
+    min-width: 38px;
+    text-align: right;
+  }
+  #cleanMsg {
+    margin-top: 14px;
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    line-height: 2.2;
+    background: rgba(6,8,18,0.7);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(0,229,255,0.08);
+    border-radius: 8px;
+    padding: 16px 20px;
+    display: none;
+  }
+
+  /* ══════════════════════════════════════
+     QUIZ
+  ══════════════════════════════════════ */
+  #quiz { flex-direction: column; }
+
+  .quiz-container { max-width: 740px; width: 100%; }
+
+  .quiz-number {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 140px;
+    color: rgba(0,229,255,0.04);
+    position: absolute;
+    top: 30px; right: 30px;
+    line-height: 1;
+    pointer-events: none;
+    z-index: 4;
+  }
+
+  .quiz-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(255,230,0,0.07);
+    border: 1px solid rgba(255,230,0,0.2);
+    color: var(--yellow);
+    font-family: 'Space Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 3px;
+    padding: 6px 14px;
+    border-radius: 20px;
+    margin-bottom: 26px;
+    text-transform: uppercase;
+  }
+  .quiz-question {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(30px, 4.5vw, 52px);
+    line-height: 1.05;
+    margin-bottom: 36px;
+    text-shadow: 0 2px 40px rgba(0,0,0,0.9);
+  }
+  .quiz-options { display: grid; gap: 12px; }
+
+  .quiz-option {
+    background: rgba(10,13,28,0.72);
+    backdrop-filter: blur(16px);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 10px;
+    padding: 18px 22px;
+    cursor: pointer;
+    transition: all 0.22s;
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    font-size: 15.5px;
+    color: rgba(180,192,235,0.85);
+    text-align: left;
+    width: 100%;
+  }
+  .quiz-option:hover {
+    border-color: rgba(0,229,255,0.3);
+    background: rgba(0,229,255,0.04);
+    color: var(--text);
+    transform: translateX(5px);
+  }
+  .option-letter {
+    width: 32px; height: 32px;
+    border-radius: 7px;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.08);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    flex-shrink: 0;
+    transition: all 0.22s;
+  }
+  .quiz-option:hover .option-letter {
+    background: rgba(0,229,255,0.1);
+    border-color: var(--cyan);
+    color: var(--cyan);
+  }
+  .quiz-option.correct { border-color: var(--green); background: rgba(0,255,159,0.06); color: var(--text); }
+  .quiz-option.correct .option-letter { background: rgba(0,255,159,0.12); border-color: var(--green); color: var(--green); }
+  .quiz-option.wrong { border-color: var(--magenta); background: rgba(255,45,120,0.05); opacity: 0.55; }
+  .quiz-option.wrong .option-letter { border-color: var(--magenta); color: var(--magenta); }
+  .quiz-option.answered { pointer-events: none; }
+
+  .quiz-feedback {
+    margin-top: 24px;
+    padding: 18px 22px;
+    border-radius: 10px;
+    display: none;
+    gap: 14px;
+    align-items: flex-start;
+    backdrop-filter: blur(14px);
+  }
+  .quiz-feedback.show { display: flex; }
+  .quiz-feedback.correct-fb { background: rgba(0,255,159,0.05); border: 1px solid rgba(0,255,159,0.18); }
+  .quiz-feedback.wrong-fb   { background: rgba(255,45,120,0.05); border: 1px solid rgba(255,45,120,0.18); }
+  .fb-icon { font-size: 22px; flex-shrink: 0; }
+  .fb-text { font-size: 14.5px; line-height: 1.72; color: rgba(180,192,230,0.85); }
+  .fb-text strong { color: var(--text); }
+
+  .quiz-next {
+    margin-top: 26px;
+    padding: 13px 32px;
+    background: linear-gradient(135deg, var(--cyan), #0077ee);
+    border: none;
+    color: #000;
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    cursor: pointer;
+    border-radius: 7px;
+    font-weight: 700;
+    transition: all 0.3s;
+    display: none;
+  }
+  .quiz-next.show { display: inline-block; }
+  .quiz-next:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 32px rgba(0,229,255,0.3);
+  }
+
+  /* ══════════════════════════════════════
+     OUTRO
+  ══════════════════════════════════════ */
+  #outro {
+    flex-direction: column;
+    text-align: center;
+  }
+  .outro-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(48px, 9vw, 110px);
+    line-height: 0.92;
+    margin-bottom: 22px;
+    text-shadow: 0 0 80px rgba(0,229,255,0.1);
+  }
+  .outro-sub {
+    font-size: 17px;
+    color: rgba(160,170,210,0.8);
+    max-width: 500px;
+    line-height: 1.78;
+    font-weight: 300;
+    margin: 0 auto 40px;
+  }
+  .chapters-coming {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    justify-content: center;
+    margin-bottom: 50px;
+  }
+  .coming-chip {
+    background: rgba(10,13,28,0.7);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(0,229,255,0.1);
+    border-radius: 6px;
+    padding: 8px 16px;
+    font-family: 'Space Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 2px;
+    color: var(--muted);
+    text-transform: uppercase;
+  }
+  .coming-chip.active {
+    border-color: rgba(0,229,255,0.35);
+    color: var(--cyan);
+    background: rgba(0,229,255,0.05);
+  }
+
+  /* ══════════════════════════════════════
+     UTILITIES
+  ══════════════════════════════════════ */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(28px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .reveal {
+    opacity: 0;
+    transform: translateY(36px);
+    transition: opacity 0.85s cubic-bezier(.4,0,.2,1), transform 0.85s cubic-bezier(.4,0,.2,1);
+  }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+  .reveal-delay-1 { transition-delay: 0.1s; }
+  .reveal-delay-2 { transition-delay: 0.22s; }
+  .reveal-delay-3 { transition-delay: 0.36s; }
+  .reveal-delay-4 { transition-delay: 0.52s; }
+
+  /* CRT scanlines */
+  body::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: repeating-linear-gradient(
+      0deg, transparent, transparent 2px,
+      rgba(0,0,0,0.012) 2px, rgba(0,0,0,0.012) 4px
+    );
+    pointer-events: none;
+    z-index: 9000;
+  }
+
+  /* Tooltip */
+  .tooltip {
+    position: fixed;
+    background: rgba(6,9,20,0.95);
+    backdrop-filter: blur(14px);
+    border: 1px solid var(--cyan);
+    border-radius: 8px;
+    padding: 9px 13px;
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    color: var(--cyan);
+    pointer-events: none;
+    z-index: 5000;
+    opacity: 0;
+    transition: opacity 0.2s;
+    max-width: 220px;
+    line-height: 1.6;
+  }
+  .tooltip.show { opacity: 1; }
+
+  /* Crossfade video pair */
+  .xfade-video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: opacity 0.5s ease-in-out;
+    will-change: opacity;
+  }
+
+  @media (max-width: 768px) {
+    .ch1-layout { grid-template-columns: 1fr; gap: 40px; }
+    .sources-visual { height: 300px; }
+    .nav-dots { display: none; }
+    body { cursor: auto; }
+    .cursor, .cursor-ring { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+<div class="progress-bar" id="progressBar"></div>
+<div class="tooltip" id="tooltip"></div>
+
+<nav class="nav-dots" id="navDots">
+  <div class="nav-dot active"  data-target="hero"     data-label="Intro"></div>
+  <div class="nav-dot"         data-target="chapter1" data-label="Data Collection"></div>
+  <div class="nav-dot"         data-target="chapter2" data-label="Data Cleaning"></div>
+  <div class="nav-dot"         data-target="quiz"     data-label="Quiz"></div>
+  <div class="nav-dot"         data-target="outro"    data-label="What's Next"></div>
+</nav>
+
+<!-- ════════════════ HERO ════════════════ -->
+<section id="hero" class="scene-wrap">
+  <!-- 🎬 SCENE BG_01 — Crossfade loop system (two stacked videos) -->
+  <div class="scene-bg" id="bg-hero" style="background:none; overflow:hidden;">
+    <video class="xfade-video" id="xfade-a" autoplay muted playsinline>
+      <source src="bg_01_hero.mp4" type="video/mp4">
+    </video>
+    <video class="xfade-video" id="xfade-b" muted playsinline style="opacity:0;">
+      <source src="bg_01_hero.mp4" type="video/mp4">
+    </video>
+  </div>
+  <div class="scene-overlay"></div>
+  <div class="hero-grid"></div>
+  <div class="scene-fade-bottom"></div>
+  <div id="particles"></div>
+
+  <div class="scene-content" style="text-align:center; position:relative;">
+    <p class="hero-label">Cheil Germany · Internal Learning Series</p>
+    <h1 class="hero-title">
+      What does a<br>
+      <span class="hl">DATA</span>
+      <span class="line2">ANALYST</span>
+      actually do?
+    </h1>
+    <p class="hero-sub">
+      Every campaign decision, every budget call, every "this ad performed well" —
+      someone turned raw numbers into that story. Let's find out how.
+    </p>
+    <div class="hero-scroll">
+      <span>SCROLL TO BEGIN</span>
+      <div class="scroll-line"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════ CHAPTER 1 ════════════════ -->
+<section id="chapter1" class="scene-wrap">
+  <!-- 🎬 SCENE BG_02 — Crossfade loop system ✓ -->
+  <div class="scene-bg" id="bg-ch1" style="background:none; overflow:hidden;">
+    <video class="xfade-video" id="xfade-c" autoplay muted playsinline>
+      <source src="bg_02_collection.mp4" type="video/mp4">
+    </video>
+    <video class="xfade-video" id="xfade-d" muted playsinline style="opacity:0;">
+      <source src="bg_02_collection.mp4" type="video/mp4">
+    </video>
+  </div>
+  <div class="scene-overlay"></div>
+  <div class="scene-fade-top"></div>
+  <div class="scene-fade-bottom"></div>
+
+  <div class="scene-content ch1-layout">
+    <!-- LEFT -->
+    <div>
+      <p class="chapter-tag reveal">Chapter 01</p>
+      <h2 class="section-title reveal reveal-delay-1">
+        Where does<br>the data<br>
+        <span style="color:var(--cyan)">come from?</span>
+      </h2>
+      <p class="section-body reveal reveal-delay-2">
+        Before any analysis can happen, data needs to be <em>collected</em>.
+        A data analyst's first job is knowing where to look —
+        and there are sources everywhere.
+      </p>
+      <p class="section-body reveal reveal-delay-3" style="margin-top:14px;">
+        Hover the sources to see what each one provides.
+      </p>
+      <div class="ch1-stats reveal reveal-delay-4">
+        <div class="stat-card">
+          <div class="stat-num" id="counter1">0</div>
+          <div class="stat-label">Data points per campaign</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num" id="counter2">0</div>
+          <div class="stat-label">Avg. sources connected</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num" id="counter3">0%</div>
+          <div class="stat-label">Of data needs cleaning</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num" id="counter4">0h</div>
+          <div class="stat-label">Spent on data prep/week</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT: Visual -->
+    <div class="sources-visual reveal reveal-delay-2">
+      <svg class="connector-svg" id="connectorSvg"></svg>
+      <div class="central-db">🗄️</div>
+      <div class="source-node" data-tip="Social media: post reach, engagement rate, follower growth, story views">📱<span>Social</span></div>
+      <div class="source-node" data-tip="CRM: customer segments, purchase history, loyalty scores, contact data">👥<span>CRM</span></div>
+      <div class="source-node" data-tip="Ad platforms: impressions, CTR, CPM, ROAS, A/B test results">📣<span>Ads</span></div>
+      <div class="source-node" data-tip="Web analytics: sessions, bounce rate, conversion funnel, heatmaps">🌐<span>Web</span></div>
+      <div class="source-node" data-tip="Sales data: revenue, units sold, cart abandonment, product performance">💰<span>Sales</span></div>
+      <div class="source-node" data-tip="Surveys & research: NPS scores, brand perception, customer feedback">📊<span>Survey</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════ CHAPTER 2 ════════════════ -->
+<section id="chapter2" class="scene-wrap">
+  <!-- 🎬 SCENE BG_03 — Crossfade loop system ✓ -->
+  <div class="scene-bg" id="bg-ch2" style="background:none; overflow:hidden;">
+    <video class="xfade-video" id="xfade-e" autoplay muted playsinline>
+      <source src="bg_03_cleaning.mp4" type="video/mp4">
+    </video>
+    <video class="xfade-video" id="xfade-f" muted playsinline style="opacity:0;">
+      <source src="bg_03_cleaning.mp4" type="video/mp4">
+    </video>
+  </div>
+  <div class="scene-overlay"></div>
+  <div class="scene-fade-top"></div>
+  <div class="scene-fade-bottom"></div>
+
+  <div class="scene-content" style="display:flex; flex-direction:column; align-items:center; gap:48px; width:100%;">
+    <div class="ch2-header">
+      <p class="chapter-tag reveal" style="justify-content:center;">Chapter 02</p>
+      <h2 class="section-title reveal reveal-delay-1">
+        The part nobody<br>talks about:<br>
+        <span style="color:var(--magenta)">Data Cleaning</span>
+      </h2>
+      <p class="section-body reveal reveal-delay-2" style="margin:0 auto; text-align:center;">
+        Up to <strong style="color:var(--text)">80% of an analyst's time</strong> is spent here.
+        Real-world data is messy, incomplete, and full of errors.
+        Can you spot what's wrong in the table below?
+      </p>
+    </div>
+
+    <div class="dirty-table-wrapper reveal reveal-delay-3">
+      <div class="table-toolbar">
+        <span class="toolbar-title">// CAMPAIGN_DATA_RAW.csv — 247 rows</span>
+        <span class="toolbar-badge" id="errorBadge">⚠ 5 errors detected</span>
+      </div>
+      <table class="dirty-table">
+        <thead>
+          <tr>
+            <th>#</th><th>Campaign</th><th>Date</th>
+            <th>Impressions</th><th>CTR</th><th>Revenue (€)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td style="color:var(--muted);font-size:10px">001</td>
+            <td>Summer_BrandAware</td><td>2024-03-12</td>
+            <td>142,840</td><td>3.2%</td><td>€ 8,400</td>
+          </tr>
+          <tr>
+            <td style="color:var(--muted);font-size:10px">002</td>
+            <td>Summer_BrandAware</td>
+            <td class="error-cell" data-id="e1" data-fix="2024-03-15">99/99/9999</td>
+            <td>98,200</td><td>2.8%</td><td>€ 6,100</td>
+          </tr>
+          <tr>
+            <td style="color:var(--muted);font-size:10px">003</td>
+            <td class="error-cell" data-id="e2" data-fix="Summer_BrandAware">summer_brandaware</td>
+            <td>2024-03-16</td><td>110,500</td><td>3.1%</td><td>€ 7,200</td>
+          </tr>
+          <tr>
+            <td style="color:var(--muted);font-size:10px">004</td>
+            <td>Summer_BrandAware</td><td>2024-03-17</td>
+            <td class="error-cell" data-id="e3" data-fix="131,900">1319000</td>
+            <td>3.4%</td><td>€ 9,050</td>
+          </tr>
+          <tr>
+            <td style="color:var(--muted);font-size:10px">005</td>
+            <td>Summer_BrandAware</td><td>2024-03-18</td>
+            <td>89,300</td>
+            <td class="error-cell" data-id="e4" data-fix="2.9%">290%</td>
+            <td>€ 5,600</td>
+          </tr>
+          <tr>
+            <td style="color:var(--muted);font-size:10px">006</td>
+            <td>Summer_BrandAware</td><td>2024-03-19</td>
+            <td>125,100</td><td>3.0%</td>
+            <td class="error-cell" data-id="e5" data-fix="€ 7,800">€ -7800</td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="clean-progress">
+        <div class="progress-track"><div class="progress-fill" id="cleanProgress"></div></div>
+        <div class="progress-pct" id="cleanPct">0%</div>
+      </div>
+      <button class="fix-btn" id="fixBtn" onclick="autoFix()">▶ Run Data Cleaning Script</button>
+      <div id="cleanMsg">
+        > Standardizing date formats...<br>
+        > Normalizing campaign name casing...<br>
+        > Correcting impression outliers...<br>
+        > Fixing CTR percentage values...<br>
+        > Removing negative revenue entries...<br>
+        <span style="color:var(--cyan)">✓ Dataset clean. Ready for analysis.</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════ QUIZ ════════════════ -->
+<section id="quiz" class="scene-wrap">
+  <!-- 🎬 SCENE BG_04 — Crossfade loop system ✓ -->
+  <div class="scene-bg" id="bg-quiz" style="background:none; overflow:hidden;">
+    <video class="xfade-video" id="xfade-g" autoplay muted playsinline>
+      <source src="bg_04_quiz.mp4" type="video/mp4">
+    </video>
+    <video class="xfade-video" id="xfade-h" muted playsinline style="opacity:0;">
+      <source src="bg_04_quiz.mp4" type="video/mp4">
+    </video>
+  </div>
+  <div class="scene-overlay"></div>
+  <div class="scene-fade-top"></div>
+  <div class="scene-fade-bottom"></div>
+
+  <div class="scene-content quiz-container">
+    <div class="quiz-number">Q1</div>
+    <div class="quiz-badge">🎯 &nbsp;Knowledge Check</div>
+    <p class="quiz-question reveal">
+      A new dataset arrives with 10,000 rows. Row 847 shows a CTR of 450%.
+      What should a data analyst do <em>first?</em>
+    </p>
+    <div class="quiz-options reveal reveal-delay-1" id="quizOptions">
+      <button class="quiz-option" onclick="answerQuiz(this, false)">
+        <div class="option-letter">A</div>Delete the row immediately — it's obviously wrong
+      </button>
+      <button class="quiz-option" onclick="answerQuiz(this, true)">
+        <div class="option-letter">B</div>Flag it as an outlier and investigate the source before deciding
+      </button>
+      <button class="quiz-option" onclick="answerQuiz(this, false)">
+        <div class="option-letter">C</div>Replace it with the average CTR of all other rows
+      </button>
+      <button class="quiz-option" onclick="answerQuiz(this, false)">
+        <div class="option-letter">D</div>Ignore it — one row out of 10,000 won't affect results
+      </button>
+    </div>
+    <div class="quiz-feedback correct-fb" id="feedbackCorrect">
+      <div class="fb-icon">✅</div>
+      <div class="fb-text">
+        <strong>Exactly right.</strong> Analysts never blindly delete or replace data.
+        A 450% CTR might be a tracking bug, a data entry error, or a genuine anomaly worth reporting.
+        Always trace it back to the source first. Context is everything.
+      </div>
+    </div>
+    <div class="quiz-feedback wrong-fb" id="feedbackWrong">
+      <div class="fb-icon">❌</div>
+      <div class="fb-text">
+        <strong>Not quite.</strong> Jumping to action before understanding the data is a classic mistake.
+        A good analyst always investigates the <em>source</em> of the anomaly first —
+        it could be a typo, a platform bug, or a real outlier. Each needs a different fix.
+      </div>
+    </div>
+    <button class="quiz-next" id="quizNext" onclick="scrollToOutro()">Next Chapter →</button>
+  </div>
+</section>
+
+<!-- ════════════════ OUTRO ════════════════ -->
+<section id="outro" class="scene-wrap">
+  <!-- 🎬 SCENE BG_05 — Crossfade loop system ✓ -->
+  <div class="scene-bg" id="bg-outro" style="background:none; overflow:hidden;">
+    <video class="xfade-video" id="xfade-i" autoplay muted playsinline>
+      <source src="bg_05_outro.mp4" type="video/mp4">
+    </video>
+    <video class="xfade-video" id="xfade-j" muted playsinline style="opacity:0;">
+      <source src="bg_05_outro.mp4" type="video/mp4">
+    </video>
+  </div>
+  <div class="scene-overlay"></div>
+  <div class="scene-fade-top"></div>
+
+  <div class="scene-content" style="text-align:center;">
+    <p class="chapter-tag reveal" style="justify-content:center;">You've completed the preview</p>
+    <h2 class="outro-title reveal reveal-delay-1">
+      That's just <span style="color:var(--cyan)">Chapter 1 & 2.</span><br>
+      <span style="color:rgba(100,120,160,0.7)">There's more to the story.</span>
+    </h2>
+    <p class="outro-sub reveal reveal-delay-2">
+      Real insight only happens after the data is clean.
+      The next chapters cover how analysts find patterns, build visualizations,
+      and turn numbers into decisions you trust.
+    </p>
+    <div class="chapters-coming reveal reveal-delay-3">
+      <div class="coming-chip active">✓ Ch.01 · Data Collection</div>
+      <div class="coming-chip active">✓ Ch.02 · Data Cleaning</div>
+      <div class="coming-chip">⟶ Ch.03 · Analysis</div>
+      <div class="coming-chip">⟶ Ch.04 · Visualization</div>
+      <div class="coming-chip">⟶ Ch.05 · Storytelling</div>
+    </div>
+    <p class="reveal reveal-delay-4" style="font-family:'Space Mono',monospace; font-size:10px; color:var(--muted); letter-spacing:3px;">
+      BUILT FOR CHEIL GERMANY · DATA &amp; ANALYTICS DEPARTMENT
+    </p>
+  </div>
+</section>
+
+<script>
+// ── Cursor ──
+const cursor = document.getElementById('cursor');
+const ring   = document.getElementById('cursorRing');
+let mx=0, my=0, rx=0, ry=0;
+document.addEventListener('mousemove', e => {
+  mx = e.clientX; my = e.clientY;
+  cursor.style.left = mx+'px'; cursor.style.top = my+'px';
+});
+(function animRing(){
+  rx += (mx-rx)*0.11; ry += (my-ry)*0.11;
+  ring.style.left = rx+'px'; ring.style.top = ry+'px';
+  requestAnimationFrame(animRing);
+})();
+
+// ── Particles ──
+const words = ['SELECT *','NULL','3.2%','NaN','€8,400','CTR','GROUP BY','AVG()','142k','ROAS','JOIN','WHERE','%','0.032','DISTINCT','FILTER'];
+const pCont = document.getElementById('particles');
+function spawnP(){
+  const el = document.createElement('div');
+  el.className = 'data-particle';
+  el.textContent = words[Math.floor(Math.random()*words.length)];
+  el.style.cssText = `left:${Math.random()*100}vw; animation-duration:${9+Math.random()*14}s; animation-delay:${Math.random()*3}s; z-index:2; position:absolute;`;
+  pCont.appendChild(el);
+  setTimeout(()=>el.remove(), 26000);
+}
+setInterval(spawnP, 700);
+for(let i=0;i<10;i++) spawnP();
+
+// ── Crossfade Loop Engine ──
+// Works for any pair [videoA, videoB] sharing the same source.
+// At (duration - fadeDuration) seconds, B starts from 0 and fades in
+// while A fades out. Once A ends, roles swap endlessly.
+function initCrossfade(idA, idB, fadeDur = 0.5) {
+  const a = document.getElementById(idA);
+  const b = document.getElementById(idB);
+  if (!a || !b) return;
+
+  let active = a, standby = b;
+  let fading = false;
+
+  function scheduleNext(vid) {
+    const checkInterval = setInterval(() => {
+      if (!vid.duration || isNaN(vid.duration)) return;
+      const remaining = vid.duration - vid.currentTime;
+      if (remaining <= fadeDur + 0.05 && !fading) {
+        fading = true;
+        clearInterval(checkInterval);
+
+        // Prep standby: load from start and show
+        standby.currentTime = 0;
+        standby.play().catch(() => {});
+
+        // Crossfade via CSS transition (set in CSS as 0.5s ease-in-out)
+        standby.style.opacity = '1';
+        active.style.opacity  = '0';
+
+        // After fade completes, reset active and swap roles
+        setTimeout(() => {
+          active.pause();
+          active.currentTime = 0;
+          active.style.opacity = '0';
+
+          // Swap
+          const tmp = active;
+          active   = standby;
+          standby  = tmp;
+          fading   = false;
+
+          scheduleNext(active);
+        }, fadeDur * 1000 + 50);
+      }
+    }, 80); // check every 80ms
+  }
+
+  // Kick off once metadata loaded
+  a.addEventListener('loadedmetadata', () => {
+    a.play().catch(() => {});
+    scheduleNext(a);
+  }, { once: true });
+
+  // Fallback if already loaded
+  if (a.readyState >= 1) {
+    a.play().catch(() => {});
+    scheduleNext(a);
+  }
+}
+
+// Init crossfade for all video pairs
+initCrossfade('xfade-a', 'xfade-b');  // Hero
+initCrossfade('xfade-c', 'xfade-d');  // Chapter 1
+initCrossfade('xfade-e', 'xfade-f');  // Chapter 2
+initCrossfade('xfade-g', 'xfade-h');  // Quiz
+initCrossfade('xfade-i', 'xfade-j');  // Outro
+
+// ── Parallax ──
+const parallaxItems = [
+  { el: document.getElementById('bg-hero'),  speed: 0.3 },
+  { el: document.getElementById('bg-ch1'),   speed: 0.25 },
+  { el: document.getElementById('bg-ch2'),   speed: 0.25 },
+  { el: document.getElementById('bg-quiz'),  speed: 0.2 },
+  { el: document.getElementById('bg-outro'), speed: 0.25 },
+];
+function updateParallax(){
+  parallaxItems.forEach(({el, speed}) => {
+    const rect = el.parentElement.getBoundingClientRect();
+    const offset = -rect.top * speed;
+    el.style.transform = `translateY(${offset}px) scale(1.08)`;
+  });
+}
+
+// ── Scroll handler ──
+const sections = ['hero','chapter1','chapter2','quiz','outro'];
+const dots = document.querySelectorAll('.nav-dot');
+dots.forEach(dot => dot.addEventListener('click', ()=>{
+  document.getElementById(dot.dataset.target).scrollIntoView({behavior:'smooth'});
+}));
+
+window.addEventListener('scroll', ()=>{
+  const scrolled = window.scrollY;
+  const total = document.body.scrollHeight - window.innerHeight;
+  document.getElementById('progressBar').style.width = (scrolled/total*100)+'%';
+
+  sections.forEach((id,i)=>{
+    const el = document.getElementById(id);
+    const rect = el.getBoundingClientRect();
+    if(rect.top <= window.innerHeight*0.45 && rect.bottom >= window.innerHeight*0.45){
+      dots.forEach(d=>d.classList.remove('active'));
+      dots[i].classList.add('active');
+    }
+  });
+
+  document.querySelectorAll('.reveal:not(.visible)').forEach(el=>{
+    if(el.getBoundingClientRect().top < window.innerHeight*0.84) el.classList.add('visible');
+  });
+
+  // Chapter 1 counters
+  const ch1 = document.getElementById('chapter1');
+  if(ch1.getBoundingClientRect().top < window.innerHeight*0.6 && !ch1.dataset.counted){
+    ch1.dataset.counted='1';
+    animCounter('counter1',0,850000,1900,v=>v.toLocaleString());
+    animCounter('counter2',0,12,1200,v=>v);
+    animCounter('counter3',0,80,1500,v=>v+'%');
+    animCounter('counter4',0,14,1100,v=>v+'h');
+  }
+  // Source nodes + connectors
+  if(ch1.getBoundingClientRect().top < window.innerHeight*0.5 && !ch1.dataset.nodes){
+    ch1.dataset.nodes='1';
+    const nodes = document.querySelectorAll('.source-node');
+    nodes.forEach((n,i)=>setTimeout(()=>{
+      n.classList.add('visible');
+      n.style.transition='opacity 0.5s, transform 0.3s, border-color 0.3s, box-shadow 0.3s';
+    }, i*160));
+    setTimeout(drawConnectors, 1000);
+  }
+
+  updateParallax();
+}, {passive:true});
+
+// Initial check
+setTimeout(()=>{
+  document.querySelectorAll('.reveal').forEach(el=>{
+    if(el.getBoundingClientRect().top < window.innerHeight*0.84) el.classList.add('visible');
+  });
+  updateParallax();
+},100);
+
+// ── Connectors ──
+function drawConnectors(){
+  const svg = document.getElementById('connectorSvg');
+  const wrap = svg.parentElement;
+  const W = wrap.offsetWidth, H = wrap.offsetHeight;
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+  const cx = W/2, cy = H/2;
+  const nodes = wrap.querySelectorAll('.source-node');
+  nodes.forEach((n,i)=>{
+    const nx = n.offsetLeft + n.offsetWidth/2;
+    const ny = n.offsetTop  + n.offsetHeight/2;
+    const line = document.createElementNS('http://www.w3.org/2000/svg','line');
+    line.setAttribute('x1',cx); line.setAttribute('y1',cy);
+    line.setAttribute('x2',nx); line.setAttribute('y2',ny);
+    line.classList.add('connector-line');
+    svg.appendChild(line);
+    setTimeout(()=>line.classList.add('visible'), i*150);
+  });
+}
+
+// ── Counter ──
+function animCounter(id, from, to, dur, fmt){
+  const el = document.getElementById(id);
+  const start = performance.now();
+  (function update(now){
+    const t = Math.min((now-start)/dur,1);
+    const ease = 1-Math.pow(1-t,3);
+    el.textContent = fmt(Math.round(from+(to-from)*ease));
+    if(t<1) requestAnimationFrame(update);
+  })(performance.now());
+}
+
+// ── Tooltip ──
+const tooltip = document.getElementById('tooltip');
+document.querySelectorAll('[data-tip]').forEach(el=>{
+  el.addEventListener('mouseenter', e=>{
+    tooltip.textContent = e.currentTarget.dataset.tip;
+    tooltip.classList.add('show');
+  });
+  el.addEventListener('mousemove', e=>{
+    tooltip.style.left=(e.clientX+18)+'px';
+    tooltip.style.top=(e.clientY-8)+'px';
+  });
+  el.addEventListener('mouseleave',()=>tooltip.classList.remove('show'));
+});
+
+// ── Cleaning ──
+let errorCount = 5;
+document.querySelectorAll('.error-cell').forEach(cell=>{
+  cell.addEventListener('click', function(){
+    if(!this.classList.contains('fixed')){
+      this.classList.add('fixed');
+      this.textContent = this.dataset.fix;
+      errorCount--;
+      updateClean();
+    }
+  });
+});
+function updateClean(){
+  const fixed = 5-errorCount;
+  const pct = Math.round(fixed/5*100);
+  document.getElementById('cleanProgress').style.width = pct+'%';
+  document.getElementById('cleanPct').textContent = pct+'%';
+  const badge = document.getElementById('errorBadge');
+  if(errorCount===0){
+    badge.textContent='✓ All errors fixed';
+    badge.style.cssText='background:rgba(0,255,159,.1);border:1px solid rgba(0,255,159,.3);color:var(--green)';
+    document.getElementById('fixBtn').disabled=true;
+    document.getElementById('fixBtn').textContent='✓ Data Cleaned Successfully';
+  } else {
+    badge.textContent='⚠ '+errorCount+' error'+(errorCount>1?'s':'')+' remaining';
+  }
+}
+function autoFix(){
+  const cells = document.querySelectorAll('.error-cell:not(.fixed)');
+  const msg = document.getElementById('cleanMsg');
+  let delay = 0;
+  cells.forEach((cell,i)=>{
+    setTimeout(()=>{
+      cell.classList.add('fixed');
+      cell.textContent = cell.dataset.fix;
+      errorCount--;
+      updateClean();
+      if(i===cells.length-1) setTimeout(()=>{msg.style.display='block';},300);
+    }, delay);
+    delay += 520;
+  });
+  document.getElementById('fixBtn').disabled=true;
+  document.getElementById('fixBtn').textContent='✓ Data Cleaned Successfully';
+}
+
+// ── Quiz ──
+function answerQuiz(btn, correct){
+  document.querySelectorAll('.quiz-option').forEach(o=>o.classList.add('answered'));
+  if(correct){
+    btn.classList.add('correct');
+    document.getElementById('feedbackCorrect').classList.add('show');
+  } else {
+    btn.classList.add('wrong');
+    document.getElementById('feedbackWrong').classList.add('show');
+    document.querySelectorAll('.quiz-option')[1].classList.add('correct');
+  }
+  document.getElementById('quizNext').classList.add('show');
+}
+function scrollToOutro(){
+  document.getElementById('outro').scrollIntoView({behavior:'smooth'});
+}
+</script>
+</body>
+</html>
